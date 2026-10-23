@@ -11,6 +11,8 @@ void main() {
       expect(currentAppLocalizations.localeName, appLocalizations.localeName);
       expect(appLocalizations.dashboard, isNotEmpty);
       expect(appLocalizations.geoConfigSyncFailed, isNotEmpty);
+      expect(appLocalizations.ruleLookup, isNotEmpty);
+      expect(appLocalizations.ruleLookupNote, isNotEmpty);
       expect(appLocalizations.proxies, isNotEmpty);
       expect(appLocalizations.settings, isNotEmpty);
       expect(appLocalizations.secondsCount(30), contains('30'));
