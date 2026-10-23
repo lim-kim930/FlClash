@@ -4077,4 +4077,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
+
+  @override
+  String get geoConfigSyncFailed => 'Geo 設定の同期に失敗しました。もう一度お試しください。';
 }

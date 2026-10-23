@@ -4279,4 +4279,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
+
+  @override
+  String get geoConfigSyncFailed =>
+      'Не удалось синхронизировать настройки Geo. Повторите попытку.';
 }
