@@ -38,13 +38,18 @@ Read these only when the task touches their area:
   [rules.md](.agents/rules.md).
 - Start FlClash on the host only as a safe mode build, and end only processes you started, by recorded pid; never kill
   by name. See Running the App Locally in [rules.md](.agents/rules.md).
+- Builds, packaging, app launches, native-library tests, full suites and coverage runs stay in remote CI. Locally run
+  format and syntax checks, `flutter analyze --no-fatal-infos`, and affected Dart, provider, widget and lint tests that
+  need no native libraries. Temporarily disable both native build hooks and restore `pubspec.yaml` afterwards; see
+  [local preflight](.agents/commands.md#local-preflight-without-go-or-rust). Use `flutter pub get` when needed.
 - Use `flutter test`, not `dart test`. Run code generation after changing models, providers, or the database schema,
   and never edit generated files.
 - Desktop Core process convergence belongs to `lib/core/desktop/` and Android service intent arbitration to
   `ServiceState`; UI and providers request transitions, never own them. Keep start/stop/restart latest-intent-safe.
   See Lifecycle Rules in [rules.md](.agents/rules.md).
-- Commits follow Conventional Commits, carry no `Co-authored-by` trailer for a coding agent, and land follow-ups as
-  regular commits. See Commit Messages in [rules.md](.agents/rules.md).
+- Commits follow Conventional Commits and land follow-ups as regular commits. Agent-assisted commits include a
+  `Co-authored-by` trailer naming the actual coding agent; human co-authors remain supported. See Commit Messages in
+  [rules.md](.agents/rules.md).
 - Never write machine-local identifiers into the repository: the home directory or user name, an absolute checkout
   path, the host name, or a personal email. Use `$HOME`, a repository-relative path, or a placeholder.
 - Round every corner with a superellipse from `prism_ui/lib/shape.dart`; `test/lint/superellipse_corners_test.dart`
@@ -53,13 +58,150 @@ Read these only when the task touches their area:
   Frame Budget in [rules.md](.agents/rules.md).
 - Follow `lint_options.yaml`: single quotes, trailing commas, `child:` last, no `print()`, const/final, declared return
   types.
-- Before reporting done, run `flutter pub get`, `flutter analyze --no-fatal-infos`, and the tests the change reaches;
-  the full suite only after a shared-base change or in a branch's last review round. See the
-  [test-scope](.agents/skills/test-scope/SKILL.md) skill. Say which check was skipped when a toolchain the build hook
-  needs (Go, and on Linux and Windows `cargo`) is missing.
+- Before reporting done, run `flutter analyze --no-fatal-infos` and the applicable local checks above. Report local
+  static analysis, local tests and remote CI results separately, naming skipped checks and their reasons. Scope checks
+  with [.agents/skills/test-scope/SKILL.md](.agents/skills/test-scope/SKILL.md); the local limits above take precedence.
 
 ## Repo Skills
 
 Use the skills in `.agents/skills/` when a task matches their descriptions; `.claude/skills/` symlinks expose them to
-Claude Code. They cover localization, UI work, UI performance, core/platform changes, test scope, and pre-commit
-structural review.
+Claude Code. They cover localization, UI work, UI performance, core/platform changes, test scope, and pre-commit structural review.
+
+## Fork Workflow
+
+This is a hard fork of FlClash v0.9.5 (`deba70d8`), the last stable upstream release on the mihomo core. Upstream, now
+`concord-net/FlClash`, replaced the core with Concord, written in Rust, in v0.9.6. `AGENTS.md` and `.agents/` are
+maintained here: upstream's later copies describe Concord, so never sync them over.
+
+### Core fork maintenance
+
+`core/Clash.Meta` is [lim-kim930/mihomo](https://github.com/lim-kim930/mihomo), our fork of
+[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo). Its branches are named after the mihomo release they sit on:
+`curate/v1.19.34` is that release plus 13 patches, twelve inherited from `chen08209/Clash.Meta` and our
+`tunnel.MatchRoute`. The gitlink pins the exact Core commit; `.gitmodules` records the URL and branch.
+
+`core/rule_lookup.go` and the exit check in `core/route.go` call `tunnel.MatchRoute`. It reuses the live metadata
+preprocessing and rule matcher under the Core configuration lock, without dialing the destination. DNS resolution may
+still occur.
+
+To move to a newer mihomo release, rebase the patches onto its tag, never onto the tip of `Alpha`:
+
+```bash
+cd core/Clash.Meta
+git fetch upstream --tags    # MetaCubeX/mihomo
+git switch -c curate/v1.19.Y curate/v1.19.X
+git rebase --onto v1.19.Y v1.19.X
+git push -u origin curate/v1.19.Y
+```
+
+- Push the Core branch before the parent commit that pins it, or CI cannot fetch the submodule.
+- Update the gitlink, the branch in `.gitmodules`, `core_version` in `build_config.yaml` and the Core link on the About
+  page in one parent commit.
+- Review changes to metadata preprocessing, rule matching and configuration locking for compatibility with
+  `MatchRoute`. Verify native routing lookup and platform builds in remote CI. Local Dart routing tests use a mock Core
+  with both native build hooks disabled.
+- Commit Core patches under our own identity, ported ones included (`git commit --amend --reset-author`), and record
+  their source in this repository.
+- Never rewrite or delete a pushed Core branch: release tags pin commits that only our fork holds. v100.0.8 to
+  v100.0.19 pin the deleted `lim-kim930/Clash.Meta`, so they can no longer be built from GitHub.
+
+### Port from upstream, never rebase onto it
+
+Upstream's code after v0.9.5 is written against Concord, so rebasing onto `upstream/main` or merging it would bring the
+new core in. Take single fixes instead:
+
+```bash
+git fetch upstream --tags --no-recurse-submodules
+git cherry-pick -x <commit>
+```
+
+A fetch that recurses fails on submodule commits upstream's server does not offer. When a pick conflicts beyond a few
+hunks, rewrite the change by hand and name the upstream commit in the message.
+
+### Branch roles: development vs `release`
+
+- **`curate/v0.9.5`**: The development branch for features, fixes, and docs. **Never commit `pubspec.yaml` version bumps to it**. Historical `dev` and earlier `curate/v*` branches stay available.
+- **`release`**: Dedicated branch for publishing releases (both stable and beta releases). All `chore(release)` version bump commits and release tags live on `release`. **Never merge `release` back into the development branch**.
+
+### Release process
+
+To cut a new release (stable or beta):
+
+```bash
+development_branch="$(git branch --show-current)"
+git checkout release
+git reset --hard "$development_branch"
+# Bump version in pubspec.yaml to 100.x.y+YYYYMMDDNN
+git commit -am "chore(release): 100.x.y"
+# Push only the release branch first; rebuilding it may require a leased force push.
+git push --force-with-lease origin release
+# Create and push the release tag immediately; the tag workflow runs checks and packaging.
+git tag v100.x.y
+git push origin v100.x.y
+git checkout "$development_branch"
+```
+
+Push the `release` branch first, then create and push the release tag without waiting for branch CI. The tag workflow
+runs the required checks and packaging before publishing release assets. If tagged CI fails, fix the cause on the
+development branch and prepare a new release version and tag; never move or reuse a pushed tag. Full tests run only in remote CI, never locally.
+
+For beta releases, keep `pubspec.yaml` on the numeric base version (`100.x.y+YYYYMMDDNN`) and put the prerelease suffix only in the tag (`v100.x.y-beta.N`), because native package formats do not share one prerelease syntax. In release notes, use the tag version for the `releases/download/v.../` path and the pubspec base version for artifact file names. Increment the `NN` build portion for every pushed beta attempt so Android `versionCode` keeps increasing. Never move or reuse a pushed tag.
+
+### Fork CI differences
+
+The fork's `.github/workflows/build.yaml` drops upstream's Telegram, Homebrew
+and F-Droid publishing and the `Verify changelog` step. Upstream runs
+`dart run tool/changelog.dart verify` on every tag push, and it fails for any
+reachable `v100.x.y` tag that has no entry in `changelog.json`, which the fork
+does not maintain; its tag pattern also only knows `-pre.N`, never `-beta.N`.
+Release notes come from `.github/scripts/generate_release_notes.sh`, grouped from commit subjects and bounded by patch
+identity after rebases. `.github/scripts/render_release_template.sh` separates the release tag from numeric package
+versions. Both scripts have suites explicitly invoked by CI. The upstream changelog trailer renderer is not used for
+fork release notes.
+Upstream's remaining gates still apply: CI runs
+`dart format --set-exit-if-changed`, `flutter analyze` and the 75% coverage
+floor, and the comment-density and conventional-commit hooks run locally once
+`pre-commit install` has been done.
+
+### rerere is enabled — auto-resolved conflicts are not pre-approved
+
+`rerere.enabled` is set on this repository, so git silently replays past
+conflict resolutions. It applies them without prompting, and a wrong resolution
+gets memorized the moment it is staged. Before every `git rebase --continue` or
+`git cherry-pick --continue`, inspect what it filled in:
+
+```bash
+git rerere diff      # what rerere applied this time
+git diff --cached    # the staged result
+```
+
+Never stage a rerere-filled file unread. Use `git rerere forget <path>` to drop
+a bad recorded resolution.
+
+### Known upstream breakage on Windows checkouts
+
+At 0.9.5, these local checks fail on Windows because native paths use
+backslashes while their prefixes and allowlists use forward slashes:
+
+- `test/common/task_test.dart` asserts `startsWith('/profiles/providers/7/...')`
+  and `join()` yields backslashes.
+- `test/lint/disposable_field_test.dart`, `platform_layering_test.dart`,
+  `prism_list_test.dart`, `reorder_proxy_decorator_test.dart`,
+  `sheet_scroll_controller_test.dart`, `text_field_suggestions_test.dart` and
+  `typography_test.dart` miss their existing path exemptions.
+
+The seven lint failures reproduce against an unmodified upstream v0.9.5 source
+snapshot with the same 16 reported locations. The provider-path test also
+remains identical to upstream. Temporary local copies with normalized paths
+pass these checks; preserve the CI tests and do not exempt unrelated failures.
+
+### Consolidated fork history
+
+The v0.9.1 consolidation maps the previous 36 commits to nine feature commits.
+See [.agents/fork-commits-v0.9.1.md](.agents/fork-commits-v0.9.1.md) for the exact source commits, discarded paths,
+repairs, and verification limits. The original `dev` history and release tags remain available.
+
+The 0.9.5 sync records each old commit kept, adapted or omitted in
+[.agents/fork-commits-v0.9.5.md](.agents/fork-commits-v0.9.5.md), including the
+upstream connection-detail replacement and the controls rebuilt for its new UI.
+The same file maps those commits to the current ones, rewritten by feature on 2026-12-23.
