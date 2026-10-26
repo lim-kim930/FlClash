@@ -4333,4 +4333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ruleLookupSourcePortHint => 'Optional; leave blank if unknown';
+
+  @override
+  String get clearLogs => 'Clear logs';
 }

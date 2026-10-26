@@ -4383,4 +4383,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ruleLookupSourcePortHint => 'Facultatif ; laissez vide si inconnu';
+
+  @override
+  String get clearLogs => 'Effacer les journaux';
 }

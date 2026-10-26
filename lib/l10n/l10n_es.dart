@@ -4381,4 +4381,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ruleLookupSourcePortHint =>
       'Opcional; déjalo vacío si lo desconoces';
+
+  @override
+  String get clearLogs => 'Borrar registros';
 }

@@ -4124,4 +4124,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ruleLookupSourcePortHint => '任意。不明な場合は空欄にしてください';
+
+  @override
+  String get clearLogs => 'ログを消去';
 }

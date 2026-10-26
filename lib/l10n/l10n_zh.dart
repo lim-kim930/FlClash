@@ -4076,4 +4076,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ruleLookupSourcePortHint => '可选，不确定时可留空';
+
+  @override
+  String get clearLogs => '清空日志';
 }

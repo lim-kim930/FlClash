@@ -7607,6 +7607,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional; leave blank if unknown'**
   String get ruleLookupSourcePortHint;
+
+  /// No description provided for @clearLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear logs'**
+  String get clearLogs;
 }
 
 class _AppLocalizationsDelegate

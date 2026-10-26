@@ -4202,4 +4202,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ruleLookupSourcePortHint => '선택 사항이며, 모르면 비워 두세요';
+
+  @override
+  String get clearLogs => '로그 지우기';
 }

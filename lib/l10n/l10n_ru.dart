@@ -4331,4 +4331,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ruleLookupSourcePortHint =>
       'Необязательно; оставьте пустым, если неизвестен';
+
+  @override
+  String get clearLogs => 'Очистить журналы';
 }
