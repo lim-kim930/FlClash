@@ -4334,4 +4334,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clearLogs => 'Очистить журналы';
+
+  @override
+  String get clearRequests => 'Очистить историю запросов';
+
+  @override
+  String get clearDnsQueries => 'Очистить DNS-запросы';
+
+  @override
+  String get uploadSpeed => 'Скорость загрузки';
+
+  @override
+  String get downloadSpeed => 'Скорость скачивания';
+
+  @override
+  String get sortBy => 'Сортировать по';
+
+  @override
+  String get sortDirection => 'Направление сортировки';
+
+  @override
+  String get sortAsc => 'По возрастанию';
+
+  @override
+  String get sortDesc => 'По убыванию';
 }

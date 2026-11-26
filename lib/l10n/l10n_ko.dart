@@ -4205,4 +4205,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clearLogs => '로그 지우기';
+
+  @override
+  String get clearRequests => '요청 기록 지우기';
+
+  @override
+  String get clearDnsQueries => 'DNS 쿼리 지우기';
+
+  @override
+  String get uploadSpeed => '업로드 속도';
+
+  @override
+  String get downloadSpeed => '다운로드 속도';
+
+  @override
+  String get sortBy => '정렬 기준';
+
+  @override
+  String get sortDirection => '정렬 방향';
+
+  @override
+  String get sortAsc => '오름차순';
+
+  @override
+  String get sortDesc => '내림차순';
 }

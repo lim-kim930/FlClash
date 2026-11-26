@@ -4386,4 +4386,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get clearLogs => 'Effacer les journaux';
+
+  @override
+  String get clearRequests => 'Effacer l’historique des requêtes';
+
+  @override
+  String get clearDnsQueries => 'Effacer les requêtes DNS';
+
+  @override
+  String get uploadSpeed => 'Débit montant';
+
+  @override
+  String get downloadSpeed => 'Débit descendant';
+
+  @override
+  String get sortBy => 'Trier par';
+
+  @override
+  String get sortDirection => 'Ordre de tri';
+
+  @override
+  String get sortAsc => 'Croissant';
+
+  @override
+  String get sortDesc => 'Décroissant';
 }

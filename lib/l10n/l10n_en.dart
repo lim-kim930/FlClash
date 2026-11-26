@@ -4336,4 +4336,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearLogs => 'Clear logs';
+
+  @override
+  String get clearRequests => 'Clear request history';
+
+  @override
+  String get clearDnsQueries => 'Clear DNS queries';
+
+  @override
+  String get uploadSpeed => 'Upload speed';
+
+  @override
+  String get downloadSpeed => 'Download speed';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortDirection => 'Sort direction';
+
+  @override
+  String get sortAsc => 'Ascending';
+
+  @override
+  String get sortDesc => 'Descending';
 }

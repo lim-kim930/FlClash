@@ -7613,6 +7613,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear logs'**
   String get clearLogs;
+
+  /// No description provided for @clearRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear request history'**
+  String get clearRequests;
+
+  /// No description provided for @clearDnsQueries.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear DNS queries'**
+  String get clearDnsQueries;
+
+  /// No description provided for @uploadSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload speed'**
+  String get uploadSpeed;
+
+  /// No description provided for @downloadSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download speed'**
+  String get downloadSpeed;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort direction'**
+  String get sortDirection;
+
+  /// No description provided for @sortAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascending'**
+  String get sortAsc;
+
+  /// No description provided for @sortDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Descending'**
+  String get sortDesc;
 }
 
 class _AppLocalizationsDelegate

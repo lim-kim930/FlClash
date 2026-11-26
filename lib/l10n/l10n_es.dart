@@ -4384,4 +4384,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clearLogs => 'Borrar registros';
+
+  @override
+  String get clearRequests => 'Borrar historial de solicitudes';
+
+  @override
+  String get clearDnsQueries => 'Borrar consultas DNS';
+
+  @override
+  String get uploadSpeed => 'Velocidad de subida';
+
+  @override
+  String get downloadSpeed => 'Velocidad de descarga';
+
+  @override
+  String get sortBy => 'Ordenar por';
+
+  @override
+  String get sortDirection => 'Dirección de ordenación';
+
+  @override
+  String get sortAsc => 'Ascendente';
+
+  @override
+  String get sortDesc => 'Descendente';
 }
