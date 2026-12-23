@@ -164,9 +164,9 @@ For beta releases, keep `pubspec.yaml` on the numeric base version (`100.x.y+YYY
 ### Fork CI differences
 
 The fork's `.github/workflows/build.yaml` publishes to GitHub Releases alone; upstream's Telegram, Homebrew and F-Droid
-steps and its changelog check are gone. Release notes come from `.github/scripts/generate_release_notes.sh`, grouped
-from commit subjects and bounded by patch identity after rebases. `.github/scripts/render_release_template.sh` separates
-the release tag from numeric package versions. Both scripts have suites explicitly invoked by CI.
+steps and its changelog check are gone. A release holds the platforms `.github/release_matrix.json` enables, currently
+Android arm64 and Windows x64. Release notes come from `.github/scripts/generate_release_notes.sh`, grouped from commit
+subjects and bounded by patch identity after rebases; CI runs its suite.
 
 CI runs `dart format --set-exit-if-changed`, `flutter analyze`, the tests and the 75% coverage floor. The format and
 conventional-commit hooks run locally once `pre-commit install` has been done.

@@ -248,9 +248,9 @@ its own, lets that run decide, and names the files that only failed together. Se
 directory, which is also what CI runs; `tool/check_plugins.sh` does not descend into it. It must stay out of
 `flutter test`, because a test run of `plugins/setup` would execute the build hook itself.
 
-Native plugin code under `plugins/*/{linux,macos,windows}` is compiled by the CI `desktop` job, which runs
-`flutter build <platform> --debug` on every branch push, and by the release matrix on a tag; `tool/check_plugins.sh`
-only analyzes and tests the Dart side.
+Native plugin code under `plugins/*/{linux,macos,windows}` is compiled by the CI `desktop` job with
+`flutter build <platform> --debug`, on a branch push for Windows and in a run started by hand for Linux and macOS too;
+`tool/check_plugins.sh` only analyzes and tests the Dart side.
 
 Root `flutter test` only discovers the root package's `test/` directory by default. Include bundled plugin Dart tests by passing paths explicitly, or run `flutter test` from that plugin package directory, or run `bash tool/check_plugins.sh` to analyze and test every plugin package the way CI does. Native plugin tests under platform folders are not run by `flutter test`.
 
@@ -351,14 +351,26 @@ Follow Release process in [AGENTS.md](../AGENTS.md#release-process). Pushing the
 1. `version` takes `vX.Y.Z` or `vX.Y.Z-beta.N` and fails unless `X.Y.Z` is the version in the tagged `pubspec.yaml`.
    The build number comes from that file as well, so raise it for every pushed tag: Android refuses an update with a
    lower versionCode.
-2. `build` packages every platform once the check jobs have passed. The app's version name stays `X.Y.Z` for a beta
-   too, so the packager hands the build its tag as `RELEASE_TAG`, and the update check compares that tag.
+2. `build` packages the enabled platforms once the check jobs have passed. The app's version name stays `X.Y.Z` for a
+   beta too, so the packager hands the build its tag as `RELEASE_TAG`, and the update check compares that tag.
 3. `upload` merges the per-platform manifests, writes the notes, runs `dart run tool/package.dart check dist` and
    publishes. A tag with a `-` becomes a prerelease and never the latest release.
 
 `.github/scripts/generate_release_notes.sh` lists the commit subjects since the latest published release, grouped by
-type. It compares patches, so a commit that shipped before and was only rebased is not listed again.
-`.github/scripts/render_release_template.sh` adds the download links. The update dialog shows the bullets of that body.
+type. It compares patches, so a commit that shipped before and was only rebased is not listed again. The job adds a
+table of the packaged files. The update dialog shows the bullets of that body.
+
+### Released Platforms
+
+`.github/release_matrix.json` lists every package the project can build, with its runner. A release builds the rows with
+`"enabled": true`. To release a platform again:
+
+1. Start `build` by hand on the branch. A push compiles only the Windows app; a run started by hand compiles the Linux
+   and macOS apps too, so breakage shows before a tag does.
+2. Set `enabled` to `true` in its row and update the download tables of both READMEs.
+
+Nothing else depends on the choice: the download table comes from the packaged files, `check` reads the same rows, and
+`test/tool/release_contract_test.dart` plans every row, enabled or not.
 
 The app checks the releases of `repository` in `lib/common/constant.dart`, and the update channel in the general
 settings picks what it offers. Stable asks for `releases/latest`.
@@ -369,18 +381,11 @@ after a HEAD request finds its checksum file.
 
 ### Release File Names
 
-The in-app updater and the release notes find a release's files by name, so a change to `releaseAssetName` or to the
-build matrix has to reach both:
-
-- `.github/release_template.md`: one link per file.
-- `selfUpdateAssetFor` in `lib/common/release_asset.dart`: the APKs, Windows installers and macOS disk images the
-  updater downloads and verifies against `FlClash-<version>-SHA256SUMS`.
-
-`dart run tool/package.dart check dist` reads the names out of those files and fails when the merged release lacks one
-or its checksum file misstates an installer; the upload job runs it before it publishes anything, and
-`test/tool/release_contract_test.dart` runs it against the names the packager plans for every row of the build matrix.
-Released apps keep looking up the names they shipped with. When the updater cannot find its file, it opens the release
-page and says to download the update there.
+The in-app updater finds its file by name: `selfUpdateAssetFor` in `lib/common/release_asset.dart` names the APK,
+Windows installer or macOS disk image it downloads and verifies against `FlClash-<version>-SHA256SUMS`.
+`dart run tool/package.dart check dist` fails when the merged release lacks one of an enabled platform or its checksum
+file misstates an installer; the upload job runs it before it publishes anything. Released apps keep looking up the names
+they shipped with. When the updater cannot find its file, it opens the release page and says to download the update there.
 
 ## Verify
 
@@ -391,7 +396,6 @@ The `dart` job performs these root-package checks in order:
 ```bash
 bash tool/hooks/test.sh
 bash .github/scripts/generate_release_notes_test.sh
-bash .github/scripts/render_release_template_test.sh
 flutter pub get
 dart format --output=none --set-exit-if-changed lib test tool plugins
 flutter analyze --no-fatal-infos
@@ -412,10 +416,10 @@ directories: `plugins` (local Flutter packages and the setup build tool), `go`
 for `:common`, `:service` and `:app`, with the Flutter compile tasks excluded
 and the gomobile AAR built for one ABI), `rust` (both crates), and a
 Windows runner for the helper's `windows-service` feature. On branch pushes a
-`desktop` job also compiles a debug build per desktop platform; a tag skips it,
-since its release matrix compiles the same native code. A tag's release builds
-start once every check job has passed, and `upload` publishes once every build
-has.
+`desktop` job also compiles a debug build of the Windows app, and a run started
+by hand adds Linux and macOS; a tag skips it, since its release builds compile
+the same native code. A tag's release builds start once every check job has
+passed, and `upload` publishes once every build has.
 
 `bash tool/check_plugins.sh` is that plugin gate, and CI runs the same script.
 It discovers every `plugins/*/pubspec.yaml`, analyzes each package, and runs

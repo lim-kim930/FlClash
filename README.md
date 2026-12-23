@@ -46,10 +46,10 @@ Get the latest build from [GitHub Releases](https://github.com/lim-kim930/FlClas
 
 | Platform | Packages | Notes |
 | --- | --- | --- |
-| Android | APK for `arm64` (arm64-v8a), `armv7` (armeabi-v7a) and `amd64` (x86_64) | Most phones use `arm64`. |
-| Windows 10 and later | Installer (`.exe`) or portable `.zip`, for x64 and ARM64 | Pick ARM64 on Snapdragon and other ARM laptops. |
-| macOS 12 and later | DMG for Apple Silicon and Intel | See the first launch note below. |
-| Linux | `.deb`, `.rpm` and AppImage, for x64 and ARM64 | See the tray note below. |
+| Android | APK for `arm64` (arm64-v8a) | Fits most phones. |
+| Windows 10 and later | Installer (`.exe`) or portable `.zip`, for x64 | |
+| macOS 12 and later | Not released for now, [build a DMG from source](#build-from-source) | See the first launch note below. |
+| Linux | Not released for now, [build from source](#build-from-source) | See the tray note below. |
 
 <p>
   <a href="https://github.com/lim-kim930/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>

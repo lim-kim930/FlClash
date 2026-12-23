@@ -42,10 +42,10 @@
 
 | 平台 | 安装包 | 说明 |
 | --- | --- | --- |
-| Android | `arm64`（arm64-v8a）、`armv7`（armeabi-v7a）、`amd64`（x86_64）三种 APK | 绝大多数手机选 `arm64`。 |
-| Windows 10 及以上 | 安装版（`.exe`）或便携版（`.zip`），分 x64 与 ARM64 | 骁龙等 ARM 架构笔记本选 ARM64。 |
-| macOS 12 及以上 | Apple Silicon 与 Intel 两种 DMG | 首次打开见下方说明。 |
-| Linux | `.deb`、`.rpm` 和 AppImage，分 x64 与 ARM64 | 托盘依赖见下方说明。 |
+| Android | `arm64`（arm64-v8a）APK | 适合绝大多数手机。 |
+| Windows 10 及以上 | x64 安装版（`.exe`）或便携版（`.zip`） | |
+| macOS 12 及以上 | 暂不发布，可[从源码构建](#从源码构建) DMG | 首次打开见下方说明。 |
+| Linux | 暂不发布，可[从源码构建](#从源码构建) | 托盘依赖见下方说明。 |
 
 <p>
   <a href="https://github.com/lim-kim930/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>

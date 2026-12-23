@@ -1786,7 +1786,7 @@ and step without building, for any platform.
   builds only `dev`, so an `-rs` tag is refused. The form is `setup` or `portable` on Windows and absent elsewhere.
 - Each run writes `dist/manifest.json` and `FlClash-<version>-SHA256SUMS`. The release job merges the per-platform
   runs with `dart run tool/package.dart merge` and checks the result with `check` (Release File Names in
-  `commands.md`); the download links in its notes take their version from the merged manifest.
+  `commands.md`); the download table in its notes lists the merged manifest.
 - Kept from the fork's patches: package trees normalized to 0755/0644 before `dpkg-deb`, `rpmbuild` and
   `appimagetool` (see Linux Helper below); `dpkg-deb -Zxz`, because the dpkg of UOS and other Debian derivatives
   cannot unpack Ubuntu's default zstd; `StartupWMClass` in every desktop entry; an `AppRun` that passes its arguments

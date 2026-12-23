@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ffi' show Abi;
 import 'dart:io';
 
@@ -7,60 +8,50 @@ import 'package:path/path.dart' as p;
 import 'manifest.dart';
 import 'steps.dart';
 
-const releaseNotesTemplate = '.github/release_template.md';
+const releaseMatrix = '.github/release_matrix.json';
 
-typedef ReleaseLookup = ({String reader, String name});
+typedef ReleaseTarget = ({ReleaseOs os, ReleaseArch arch, bool enabled});
 
-List<String> releaseNotesAssetNames(String template, String version) {
+List<ReleaseTarget> readReleaseMatrix(String root) {
+  final rows = jsonDecode(File(p.join(root, releaseMatrix)).readAsStringSync());
   return [
-    for (final match in RegExp(
-      r'releases/download/TAG(?:_VERSION)?/([^"]+)"',
-    ).allMatches(template))
-      _placeholderFree(
-        match[1]!
-            .replaceAll('PACKAGE_VERSION', version)
-            .replaceAll('VERSION', version),
-        releaseNotesTemplate,
+    for (final row in (rows as List).cast<Map<String, dynamic>>())
+      (
+        os: ReleaseOs.values.byName(row['platform'] as String),
+        arch: ReleaseArch.values.byName(row['arch'] as String),
+        enabled: row['enabled'] as bool,
       ),
   ];
 }
 
-List<String> updaterAssetNames(String version) {
+/// The files the in-app updater downloads on the platforms of [targets].
+List<String> updaterAssetNames(
+  String version,
+  Iterable<ReleaseTarget> targets,
+) {
+  final built = {for (final target in targets) (target.os, target.arch)};
   final assets = {
     for (final abi in Abi.values) ?selfUpdateAssetFor(abi, replaceable: true),
   };
   return [
     for (final asset in assets)
-      releaseAssetName(
-        version: version,
-        os: asset.os,
-        arch: asset.arch,
-        form: asset.form,
-        extension: asset.extension,
-      ),
+      if (built.contains((asset.os, asset.arch)))
+        releaseAssetName(
+          version: version,
+          os: asset.os,
+          arch: asset.arch,
+          form: asset.form,
+          extension: asset.extension,
+        ),
   ];
 }
 
-List<ReleaseLookup> releaseLookups(String root, String version) {
-  String read(String relative) =>
-      File(p.join(root, relative)).readAsStringSync();
-  return [
-    for (final name in releaseNotesAssetNames(
-      read(releaseNotesTemplate),
-      version,
-    ))
-      (reader: releaseNotesTemplate, name: name),
-    for (final name in [
-      ...updaterAssetNames(version),
-      releaseChecksumsName(version),
-    ])
-      (reader: 'in-app updater', name: name),
-  ];
-}
-
-/// Every lookup the release gathered in [directory] would fail, as one line
-/// each; empty when the release serves them all.
-List<String> releaseContractFailures(String root, String directory) {
+/// Every file the in-app updater would miss in the release gathered in
+/// [directory] on the platforms of [targets], as one line each.
+List<String> releaseContractFailures(
+  String directory,
+  Iterable<ReleaseTarget> targets,
+) {
   final entries = readManifest(directory);
   final versions = {for (final entry in entries) entry.version};
   if (versions.length != 1) {
@@ -71,16 +62,17 @@ List<String> releaseContractFailures(String root, String directory) {
     for (final file in Directory(directory).listSync().whereType<File>())
       p.basename(file.path),
   };
-  final failures = [
-    for (final lookup in releaseLookups(root, version))
-      if (!present.contains(lookup.name))
-        '${lookup.reader} looks for ${lookup.name}, which is missing',
-  ];
   final checksums = releaseChecksumsName(version);
+  final installers = updaterAssetNames(version, targets);
+  final failures = [
+    for (final name in [...installers, checksums])
+      if (!present.contains(name))
+        'in-app updater looks for $name, which is missing',
+  ];
   if (!present.contains(checksums)) return failures;
   final sums = File(p.join(directory, checksums)).readAsStringSync();
   final digests = {for (final entry in entries) entry.name: entry.sha256};
-  for (final name in updaterAssetNames(version)) {
+  for (final name in installers) {
     if (!present.contains(name)) continue;
     final digest = digests[name];
     if (digest == null) {
@@ -92,11 +84,4 @@ List<String> releaseContractFailures(String root, String directory) {
     }
   }
   return failures;
-}
-
-String _placeholderFree(String name, String source) {
-  if (RegExp(r'\$\{|#\{|TAG|LINE').hasMatch(name)) {
-    throw PackageError('$source names $name, with a placeholder left in it');
-  }
-  return name;
 }

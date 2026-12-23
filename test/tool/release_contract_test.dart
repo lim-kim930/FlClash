@@ -3,36 +3,27 @@ import 'dart:io';
 import 'package:fl_clash/common/release_asset.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
-import 'package:yaml/yaml.dart';
 
 import '../../tool/package.dart' as package;
 import '../../tool/src/package/context.dart';
 import '../../tool/src/package/manifest.dart';
 import '../../tool/src/package/release_contract.dart';
-import '../../tool/src/package/steps.dart';
 
 const _version = '0.9.5';
 
-String _read(String relative) =>
-    File(p.join(Directory.current.path, relative)).readAsStringSync();
-
-/// Packages every row of the release matrix in build.yaml the way CI does,
-/// with each file holding its own name, and merges them into [directory].
-Future<void> _writeRelease(String directory) async {
-  final workflow = loadYaml(_read('.github/workflows/build.yaml')) as YamlMap;
-  final rows =
-      (((workflow['jobs'] as YamlMap)['build'] as YamlMap)['strategy']
-              as YamlMap)['matrix']['include']
-          as YamlList;
+/// Packages each of [targets] the way CI does, with every file holding its own
+/// name, and merges them into [directory].
+Future<void> _writeRelease(
+  String directory,
+  Iterable<ReleaseTarget> targets,
+) async {
   final entries = <ManifestEntry>[];
-  for (final row in rows.cast<YamlMap>()) {
-    final os = ReleaseOs.values.byName(row['platform'] as String);
+  for (final (:os, :arch, enabled: _) in targets) {
+    final android = os == ReleaseOs.android;
     final context = PackageContext(
       root: Directory.current.path,
       os: os,
-      arch: os == ReleaseOs.android
-          ? ReleaseArch.universal
-          : ReleaseArch.values.byName(row['arch'] as String),
+      arch: android ? ReleaseArch.universal : arch,
       line: ReleaseLine.dev,
       version: _version,
       channel: 'stable',
@@ -41,15 +32,11 @@ Future<void> _writeRelease(String directory) async {
       description: '',
       outputDirectory: directory,
     );
-    for (final target in package.defaultTargets[os]!) {
+    for (final format in package.defaultTargets[os]!) {
       final plan = package.planTarget(
         context,
-        target,
-        androidArches: const [
-          ReleaseArch.arm64,
-          ReleaseArch.armv7,
-          ReleaseArch.amd64,
-        ],
+        format,
+        androidArches: [if (android) arch],
       );
       for (final artifact in plan.artifacts) {
         File(
@@ -63,26 +50,12 @@ Future<void> _writeRelease(String directory) async {
 }
 
 void main() {
-  test('reads every link of the release notes template', () {
-    final names = releaseNotesAssetNames(_read(releaseNotesTemplate), _version);
+  final matrix = readReleaseMatrix(Directory.current.path);
+  final enabled = matrix.where((target) => target.enabled).toList();
 
-    expect(names, hasLength(15));
-    expect(names.toSet(), hasLength(15));
+  test('the matrix can build every installer the updater downloads', () {
     expect(
-      names,
-      containsAll([
-        'FlClash-0.9.5-windows-arm64-setup.exe',
-        'FlClash-0.9.5-windows-arm64-portable.zip',
-        'FlClash-0.9.5-linux-arm64.AppImage',
-        'FlClash-0.9.5-linux-arm64.deb',
-        'FlClash-0.9.5-linux-arm64.rpm',
-      ]),
-    );
-  });
-
-  test('lists each installer the updater downloads', () {
-    expect(
-      updaterAssetNames(_version),
+      updaterAssetNames(_version, matrix),
       unorderedEquals([
         'FlClash-0.9.5-android-arm64.apk',
         'FlClash-0.9.5-android-armv7.apk',
@@ -95,43 +68,44 @@ void main() {
     );
   });
 
-  test('refuses a source that still holds a placeholder', () {
-    expect(
-      () => releaseNotesAssetNames(
-        _read(releaseNotesTemplate).replaceFirst('FlClash-', 'FlClash-LINE-'),
-        _version,
-      ),
-      throwsA(isA<PackageError>()),
-    );
-  });
-
-  group('a release built by the CI matrix', () {
+  group('a gathered release', () {
     late Directory temp;
 
     setUp(() => temp = Directory.systemTemp.createTempSync('release_contract'));
     tearDown(() => temp.deleteSync(recursive: true));
 
-    test('serves every name it is looked up by', () async {
-      await _writeRelease(temp.path);
+    test('serves the updater with the enabled platforms', () async {
+      await _writeRelease(temp.path, enabled);
 
-      expect(releaseContractFailures(Directory.current.path, temp.path), []);
+      expect(releaseContractFailures(temp.path, enabled), isEmpty);
     });
 
-    test('names each reader of a missing file', () async {
-      await _writeRelease(temp.path);
-      File(
-        p.join(temp.path, 'FlClash-0.9.5-windows-arm64-setup.exe'),
-      ).deleteSync();
+    test('serves the updater with every platform switched on', () async {
+      await _writeRelease(temp.path, matrix);
 
-      const missing = 'FlClash-0.9.5-windows-arm64-setup.exe, which is missing';
-      expect(releaseContractFailures(Directory.current.path, temp.path), [
-        '$releaseNotesTemplate looks for $missing',
-        'in-app updater looks for $missing',
+      expect(releaseContractFailures(temp.path, matrix), isEmpty);
+    });
+
+    test('names a missing installer', () async {
+      await _writeRelease(temp.path, matrix);
+      const missing = 'FlClash-0.9.5-windows-arm64-setup.exe';
+      File(p.join(temp.path, missing)).deleteSync();
+
+      expect(releaseContractFailures(temp.path, matrix), [
+        'in-app updater looks for $missing, which is missing',
+      ]);
+    });
+
+    test('names the installer of a platform that was not packaged', () async {
+      await _writeRelease(temp.path, matrix.skip(1));
+
+      expect(releaseContractFailures(temp.path, matrix), [
+        'in-app updater looks for FlClash-0.9.5-android-arm64.apk, which is missing',
       ]);
     });
 
     test('catches a checksum file that misstates an installer', () async {
-      await _writeRelease(temp.path);
+      await _writeRelease(temp.path, matrix);
       final sums = File(p.join(temp.path, 'FlClash-0.9.5-SHA256SUMS'));
       sums.writeAsStringSync(
         sums
@@ -147,14 +121,12 @@ void main() {
       const failure =
           'in-app updater finds no matching sha256 for '
           'FlClash-0.9.5-android-arm64.apk in FlClash-0.9.5-SHA256SUMS';
-      expect(releaseContractFailures(Directory.current.path, temp.path), [
-        failure,
-      ]);
+      expect(releaseContractFailures(temp.path, matrix), [failure]);
     });
 
     test('catches an installer left from an earlier run that neither list '
         'names', () async {
-      await _writeRelease(temp.path);
+      await _writeRelease(temp.path, matrix);
       const stale = 'FlClash-0.9.5-android-arm64.apk';
       writeManifest(temp.path, [
         for (final entry in readManifest(temp.path))
@@ -162,7 +134,7 @@ void main() {
       ]);
 
       expect(File(p.join(temp.path, stale)).existsSync(), isTrue);
-      expect(releaseContractFailures(Directory.current.path, temp.path), [
+      expect(releaseContractFailures(temp.path, matrix), [
         'in-app updater finds no sha256 for $stale in the manifest',
       ]);
     });

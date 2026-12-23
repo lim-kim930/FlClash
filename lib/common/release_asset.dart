@@ -82,7 +82,8 @@ typedef SelfUpdateAsset = ({
   String extension,
 });
 
-/// The release matrix in .github/workflows/build.yaml builds each of these.
+/// .github/release_matrix.json lists each of these; a release holds those it
+/// enables.
 /// [replaceable] says the running desktop install is one the updater can
 /// replace: the Windows build Inno Setup installed, or a macOS app bundle
 /// this user can write.

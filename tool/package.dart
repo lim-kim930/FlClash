@@ -356,17 +356,18 @@ int _check(List<String> arguments) {
   if (arguments.length != 1) {
     throw const PackageError('check takes one merged directory');
   }
+  final targets = readReleaseMatrix(Directory.current.path);
   final failures = releaseContractFailures(
-    Directory.current.path,
     arguments.single,
+    targets.where((target) => target.enabled),
   );
   for (final failure in failures) {
     stderr.writeln(failure);
   }
   if (failures.isNotEmpty) {
     throw PackageError(
-      '${arguments.single} lacks ${failures.length} file(s) the release '
-      'notes or the in-app updater look up by name',
+      '${arguments.single} lacks ${failures.length} file(s) the in-app '
+      'updater looks up by name',
     );
   }
   stdout.writeln('${arguments.single} serves every name it is looked up by');

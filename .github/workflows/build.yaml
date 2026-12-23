@@ -38,7 +38,6 @@ jobs:
       - name: Test release scripts
         run: |
           bash .github/scripts/generate_release_notes_test.sh
-          bash .github/scripts/render_release_template_test.sh
 
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
@@ -112,13 +111,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: linux
-            os: ubuntu-latest
-          - platform: windows
-            os: windows-2022
-          - platform: macos
-            os: macos-latest
+        # A run started by hand also compiles the platforms a push leaves out.
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch'
+          && '[{"platform":"windows","os":"windows-2022"},{"platform":"linux","os":"ubuntu-latest"},{"platform":"macos","os":"macos-latest"}]'
+          || '[{"platform":"windows","os":"windows-2022"}]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -340,11 +336,14 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.tag.outputs.version }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          sparse-checkout: pubspec.yaml
+          sparse-checkout: |
+            .github/release_matrix.json
+            pubspec.yaml
           sparse-checkout-cone-mode: false
 
       - name: Resolve the version from the tag
@@ -365,36 +364,19 @@ jobs:
           echo "version=$package" >> "$GITHUB_OUTPUT"
           echo "$TAG builds $package"
 
+      - name: Pick the enabled platforms
+        id: matrix
+        run: echo "matrix=$(jq -c 'map(select(.enabled))' .github/release_matrix.json)" | tee -a "$GITHUB_OUTPUT"
+
   build:
+    name: Build ${{ matrix.platform }} ${{ matrix.arch }}
     if: *release
     needs: [ version, dart, plugins, go, android, rust, windows-helper-test ]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: android
-            os: ubuntu-latest
-          - platform: windows
-            os: Windows-2022
-            arch: amd64
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-          - platform: macos
-            os: macos-15-intel
-            arch: amd64
-          - platform: macos
-            os: macos-latest
-            arch: arm64
-          - platform: windows
-            os: windows-11-arm
-            arch: arm64
-            flutter-channel: master
-          - platform: linux
-            os: ubuntu-24.04-arm
-            arch: arm64
-            flutter-channel: master
+        include: ${{ fromJSON(needs.version.outputs.matrix) }}
 
     steps:
       - name: Setup rust
@@ -503,12 +485,12 @@ jobs:
           # The setup hook builds the Core for the host slice only, so an x86_64 slice in the arm64 app cannot run.
           FLUTTER_MACOS_ARM64_ONLY: ${{ matrix.platform == 'macos' && matrix.arch == 'arm64' }}
         # `dart run` first runs every build hook for this runner, Linux GTK and the Go core included; the packager builds them for the target itself.
-        run: dart tool/package.dart ${{ matrix.platform }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} -v
+        run: dart tool/package.dart ${{ matrix.platform }} --arch ${{ matrix.arch }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} -v
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: artifact-${{ matrix.platform }}${{ matrix.arch && format('-{0}', matrix.arch) }}
+          name: artifact-${{ matrix.platform }}-${{ matrix.arch }}
           path: ./dist
           overwrite: true
 
@@ -569,12 +551,15 @@ jobs:
           fi
           bash .github/scripts/generate_release_notes.sh "$pre_tag" release.md
 
+      # The update dialog shows every "- " line of the notes, so the files go in a table.
       - name: Append download links
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          FILES: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.ref_name }}
         run: |
-          version=$(jq -r '.artifacts[0].version' dist/manifest.json)
-          bash .github/scripts/render_release_template.sh "$RELEASE_TAG" "$version" >> release.md
+          {
+            printf '\n## Downloads\n\n| Platform | File |\n| --- | --- |\n'
+            jq -r '.artifacts[] | "| \(.os) \(.arch) | [\(.name)](\(env.FILES)/\(.name)) |"' dist/manifest.json
+          } >> release.md
 
       - name: Check every file the release is looked up by
         run: dart run tool/package.dart check dist

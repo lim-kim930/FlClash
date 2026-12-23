@@ -1,0 +1,11 @@
+[
+  { "enabled": true, "platform": "android", "arch": "arm64", "os": "ubuntu-latest" },
+  { "enabled": false, "platform": "android", "arch": "armv7", "os": "ubuntu-latest" },
+  { "enabled": false, "platform": "android", "arch": "amd64", "os": "ubuntu-latest" },
+  { "enabled": true, "platform": "windows", "arch": "amd64", "os": "windows-2022" },
+  { "enabled": false, "platform": "windows", "arch": "arm64", "os": "windows-11-arm", "flutter-channel": "master" },
+  { "enabled": false, "platform": "macos", "arch": "arm64", "os": "macos-latest" },
+  { "enabled": false, "platform": "macos", "arch": "amd64", "os": "macos-15-intel" },
+  { "enabled": false, "platform": "linux", "arch": "amd64", "os": "ubuntu-22.04" },
+  { "enabled": false, "platform": "linux", "arch": "arm64", "os": "ubuntu-24.04-arm", "flutter-channel": "master" }
+]

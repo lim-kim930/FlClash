@@ -22,7 +22,7 @@ hooks off (Local preflight in `.agents/commands.md`). Builds and tests that load
 | `services/helper` | `cargo fmt -- --check`; `make rust-check` and the `windows-service` tests | host; CI |
 | `core/*.go`, the `core/mihomo` pointer | `make core-check` and the root tests that read Go sources: `test/core/protocol_contract_test.dart`, `test/models/` and `test/providers/custom_state_test.dart`; `make core-test` | host; CI |
 | `android/` | the JVM unit tests, which compile the touched modules | CI; the user's device for system callbacks such as always-on VPN, revoke, the permission UI, rapid start and stop |
-| `linux/`, `macos/`, `windows/`, `plugins/*/{linux,macos,windows}` | `flutter build <platform> --debug` | CI's `desktop` job |
+| `linux/`, `macos/`, `windows/`, `plugins/*/{linux,macos,windows}` | `flutter build <platform> --debug` | CI's `desktop` job; Linux and macOS only in a run started by hand |
 | `tool/` scripts, `Makefile` | `test/tool/` | host |
 | `tool/package.dart` and packaging config | `test/tool/`, a `DRY=1` package target; a real package | host; CI on a tag |
 | `tool/hooks/` | `make hooks-test` | host |
