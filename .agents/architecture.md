@@ -710,7 +710,7 @@ holds the bar's search and a docked search,
 the cards of a `PopupMenu`, and an `AlertDialog`. On the dashboard only the start button is a pane: its connected
 buttons keep their fills like connected buttons elsewhere, and each pane would add its area to a capture retaken
 whenever the dashboard redraws, which it does often. Each still swells on its own under `ElasticPress`, and a
-`DashboardConnectedGroup` paints the button pressed last over the neighbours it swells past. A `Switch`, which
+`ConnectedButtonGroup` paints the button pressed last over the neighbours it swells past. A `Switch`, which
 every switch in the app is, is a pane only while held and while its thumb crosses to a value it was not dragged to,
 such as one a tap on the switch or on its row set: the thumb lifts out past the solid track and turns into a clear lens
 over it, as iOS's does, and lets go 0.2 s after the change, as LiquidGlassKit's replica of the iOS 26 switch does.
@@ -1240,7 +1240,7 @@ than the frames a load costs. What a transition must not carry is work that repe
   it. A feed's first content is no refresh: `showFirstContent` applies it at once while `ArrivalHold` still holds the
   push, and past `arrivalHoldLimit` keeps it until the route has settled, as `RequestsView` does with its first poll. A
   feed that trims at a cap lists through `RecordFeedList`, whose rows follow their keys and keep their stripes, so a
-  refresh builds only what it added. A held poll keeps the time it was read at: `rankTrackerInfos` derives
+  refresh builds only what it added. A held poll keeps the time it was read at: `pollTrackerInfos` derives
   speeds when the poll is decoded. Per-frame work spread over frames pauses the same way: the font family page switches one name to its own family per frame and
   stops while `isRouteMoving`.
 - A scroll view of image tiles takes `arrivalCacheExtent` from `ArrivalCacheExtentMixin`: the rows past the viewport
@@ -1374,8 +1374,7 @@ every file that imports the barrel for a string helper. Import the specific modu
 barrel never re-exports one of those four modules, nothing under `lib/common`,
 `lib/enum` or `lib/models` other than those four imports a desktop platform
 package, and `lib/common` never imports the `lib/manager/manager.dart` barrel
-(import the single manager needed, as `common/context.dart` does with
-`manager/status_manager.dart`). The fourth walks the barrel's whole transitive
+(import the single manager needed). The fourth walks the barrel's whole transitive
 closure and fails if *any* file in it imports one of those packages. That one is
 the real invariant — the local rules only stop the shortest path, and every leak
 found so far arrived through a longer one.

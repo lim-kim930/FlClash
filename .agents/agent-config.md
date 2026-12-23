@@ -23,8 +23,10 @@ Use the smallest durable surface that matches the job.
 ## Repo Skills
 
 Repo skills live under `.agents/skills/*/SKILL.md`, where Codex discovers them directly. Claude Code discovers them
-through the symlinks in `.claude/skills/`, one per skill, pointing back at the `.agents/skills/` directory. Both tools
-match a task against the skill `name` and `description`, then load the full instructions only when it matches.
+through the symlinks in `.claude/skills/`, one per skill, pointing back at the `.agents/skills/` directory. Claude Code
+matches a task against each skill's `name` and `description`; Codex CLI shows the model only names and paths since
+0.176.0, so Start Here in `AGENTS.md` names every skill for both. Either loads the full instructions only once it picks
+the skill.
 
 - `localization`: hardcoded UI text scans, ARB updates, locale generation, and localization verification.
 - `ui-work`: Flutter UI, widgets, color and surface styling, icons and glyphs, shapes and corner radii, navigation
@@ -39,8 +41,8 @@ match a task against the skill `name` and `description`, then load the full inst
 ## Skill Authoring Rules
 
 - Use lowercase hyphenated names.
-- Add a new skill as `.agents/skills/<skill-name>/SKILL.md` plus the matching `.claude/skills/<skill-name>` symlink;
-  remove both when retiring a skill.
+- Add a new skill as `.agents/skills/<skill-name>/SKILL.md` plus the matching `.claude/skills/<skill-name>` symlink,
+  and name it in Start Here in `AGENTS.md`; undo all three when retiring a skill.
 - Git stores the symlinks as links only where the checkout supports them. A Windows checkout needs
   `core.symlinks=true` and Developer Mode, otherwise the links become plain files and Claude Code loads no repo
   skill there; Codex is unaffected because it reads `.agents/skills/` directly.

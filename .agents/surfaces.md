@@ -26,8 +26,7 @@ nothing nests below it, so a design that needs a fifth level needs fewer contain
 
 - A widget never picks its level at the call site. `Card` and the other shared surfaces read
   `context.raisedSurfaceLevel` and wrap their child in `SurfaceScope`, so the same row is white on a page and gray
-  inside a card. A branch on `isInBottomSheet` or on where a widget is placed to choose its fill is the bug this
-  replaces.
+  inside a card. A branch on where a widget is placed to choose its fill is the bug this replaces.
 - Sheets are `page` level, like a page, so a section looks the same in a sheet and in a page. In dark mode a sheet
   presents a level up, as iOS presents a sheet on its elevated backgrounds: `ThemeData.elevatedColorScheme` moves every level
   up one, so the sheet's page takes the tone of the cards it covers, its cards the tone of a block, and its blocks

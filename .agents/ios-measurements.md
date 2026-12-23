@@ -416,7 +416,7 @@ footnote 15.51), so baselines are compared, not boxes.
   that drops its padding still stands a padded line tall, none under `listRowMinHeight` 44, and a side taller than the
   text stands the row as tall. A leading glyph keeps its own size in the
   `listLeadingSlotWidth` 24 slot, centered 12 past the inset with the text 40 past it. `ListItem` ends its chevron,
-  picker, checkbox and switch at `listInsets.trailing` by the glyph's own inset (`_chevronInset`,
+  picker, checkbox and switch at `listInsets.trailing` by the glyph's own inset (`ListItem.chevronInset`,
   `_OptionsValueButton.endInset`, `Checkbox.edgeInset`, `Switch.edgeInset`). `ListHeader` stands 35 (`listSectionGap`)
   above its title and 6 below; `ListFooter` starts 6.5 below the card and hangs into the next section's gap so a titled
   header after it lands as iOS sets it. Measured at 402×874 with SF Pro: card, one-line row height, text and icon x

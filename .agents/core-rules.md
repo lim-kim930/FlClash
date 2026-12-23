@@ -50,10 +50,9 @@ Wi-Fi SSID. The `core-platform` skill names the owner of each behavior.
   `send` holds `writeMu` throughout, so every other frame — method responses and the single batcher goroutine behind
   the event queues — waits behind the stalled one. Memory is bounded by the queues; what gives is delivery: the state
   queue fills and `enqueueState` starts dropping, which is the case the `UpdatingAction` sweep above exists for. Nothing
-  on the Dart side restarts the Core over a stall: `CoreRpcClient` times each pending request out on its own and hands
-  the caller `null` (a `no_response` exception for message methods), and the sweep clears core-scope updating state
-  minutes later. Only a half-written frame that fails outright desynchronizes the stream, and that is the one case
-  `send` closes on.
+  on the Dart side restarts the Core over a stall: `CoreRpcClient` times each pending request out on its own and throws
+  a `TimeoutException` to the caller, and the sweep clears core-scope updating state minutes later. Only a half-written
+  frame that fails outright desynchronizes the stream, and that is the one case `send` closes on.
 - Core method handlers are plain functions that return their answer, registered in the `methodHandlers` table in
   `core/method.go` through the adapter matching their shape. `dispatchMethodCall` already runs every call on its own
   goroutine and `handleMethodCall` turns a panic into an `internal_error` answer, so a handler blocks for as long as its
@@ -61,10 +60,7 @@ Wi-Fi SSID. The `core-platform` skill names the owner of each behavior.
   recovers; a bare `go` puts a panic outside every recovery and kills the process, which on Android is the whole
   application. The exported Android entry points in `core/lib.go` do not reach `handleMethodCall`, so each one carries
   its own recovery.
-- A handler fails by returning an `error`: a `*MethodError` travels as it is and anything else under `core_error`. The
-  exception is `withMessage`, for the methods whose result the host reads as a message that is empty on success
-  (`_invokeMessage` in `lib/core/interface.dart`): there a plain error becomes that message and only a `*MethodError`
-  fails the call. Moving a method between the two changes what Dart receives.
+- A handler fails by returning an `error`: a `*MethodError` travels as it is and anything else under `core_error`.
 - `dialer.DefaultSocketHook` and `process.DefaultPackageNameResolver` are installed exactly once, by `installHooks` in
   `core/lib.go`, and never cleared. mihomo checks `DefaultSocketHook` for nil once and dereferences it again when the
   socket is created (`component/dialer/socket_hook.go`), so clearing it while a dial is in flight calls a nil func
