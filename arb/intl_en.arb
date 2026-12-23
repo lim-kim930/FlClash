@@ -834,11 +834,6 @@
       "label": {}
     }
   },
-  "changelogBreaking": "Breaking changes",
-  "changelogFeatures": "New features",
-  "changelogFixes": "Bug fixes",
-  "changelogPerformance": "Performance",
-  "changelogReverts": "Reverts",
   "close": "Close",
   "back": "Back",
   "minimize": "Minimize",

@@ -4556,36 +4556,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 proxy group} other{{label} proxy groups}}'**
   String proxyGroupsCount(num count, Object label);
 
-  /// No description provided for @changelogBreaking.
-  ///
-  /// In en, this message translates to:
-  /// **'Breaking changes'**
-  String get changelogBreaking;
-
-  /// No description provided for @changelogFeatures.
-  ///
-  /// In en, this message translates to:
-  /// **'New features'**
-  String get changelogFeatures;
-
-  /// No description provided for @changelogFixes.
-  ///
-  /// In en, this message translates to:
-  /// **'Bug fixes'**
-  String get changelogFixes;
-
-  /// No description provided for @changelogPerformance.
-  ///
-  /// In en, this message translates to:
-  /// **'Performance'**
-  String get changelogPerformance;
-
-  /// No description provided for @changelogReverts.
-  ///
-  /// In en, this message translates to:
-  /// **'Reverts'**
-  String get changelogReverts;
-
   /// No description provided for @close.
   ///
   /// In en, this message translates to:

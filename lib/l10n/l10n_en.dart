@@ -2527,21 +2527,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get changelogBreaking => 'Breaking changes';
-
-  @override
-  String get changelogFeatures => 'New features';
-
-  @override
-  String get changelogFixes => 'Bug fixes';
-
-  @override
-  String get changelogPerformance => 'Performance';
-
-  @override
-  String get changelogReverts => 'Reverts';
-
-  @override
   String get close => 'Close';
 
   @override

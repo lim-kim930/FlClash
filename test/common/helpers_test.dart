@@ -252,23 +252,12 @@ void main() {
       expect(result, ['Item 1', 'Item 2']);
     });
 
-    test('stops at the changelog markers', () {
-      const body =
-          '$releaseNotesBeginMarker\n'
-          '### Features\n'
-          '- Item 1\n'
-          '$releaseNotesEndMarker\n'
-          '<a href="FlClash-0.8.96-android-arm64.apk">APK</a>\n'
-          '- Not part of the notes\n';
-
-      expect(parseReleaseBody(body), ['Item 1']);
-    });
-
-    test('ignores inline dashes in the download template', () {
+    test('ignores the download table', () {
       const body =
           '- Item 1\n'
-          '<img src="https://img.shields.io/badge/APK-ARMv8-168039.svg">\n'
-          '<td>Windows</td>\n';
+          '| Platform | File |\n'
+          '| --- | --- |\n'
+          '| android arm64 | [FlClash-100.0.1-android-arm64.apk](url) |\n';
 
       expect(parseReleaseBody(body), ['Item 1']);
     });

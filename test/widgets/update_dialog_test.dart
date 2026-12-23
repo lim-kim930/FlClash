@@ -45,28 +45,14 @@ class _ReleaseAdapter implements HttpClientAdapter {
 
 const _runningVersion = '0.8.95';
 
-const _payload =
-    '{"schemaVersion":2,"versions":[{"version":"0.8.96","tag":"v0.8.96",'
-    '"date":"2026-08-16","prerelease":false,"groups":['
-    '{"type":"breaking","entries":[{"id":"af20769","text":'
-    '"Re-import backups"}]},'
-    '{"type":"feat","entries":[{"id":"1a2b3c4","text":'
-    '"Override scripts"}]}]}]}';
-
-const _bulletsOnly =
-    '<!-- flclash:changelog:begin -->\n'
-    '- Override scripts\n'
-    '<!-- flclash:changelog:end -->\n';
-
-String _bodyWith(String payload) =>
-    '$_bulletsOnly\n<!-- flclash:changelog:json\n$payload\n-->\n';
+const _notes = '### Features\n\n- Override scripts\n';
 
 Map<String, dynamic> release(String? body) => <String, dynamic>{
   'tag_name': 'v0.8.96',
   'body': body,
 };
 
-Future<ProviderContainer> pumpApp(WidgetTester tester, {Locale? locale}) async {
+Future<ProviderContainer> pumpApp(WidgetTester tester) async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
   globalState.container = container;
@@ -80,10 +66,7 @@ Future<ProviderContainer> pumpApp(WidgetTester tester, {Locale? locale}) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: TestApp(
-        locale: locale,
-        child: const HostScaffold(body: SizedBox.shrink()),
-      ),
+      child: const TestApp(child: HostScaffold(body: SizedBox.shrink())),
     ),
   );
   await tester.pump();
@@ -107,52 +90,17 @@ void main() {
     );
   });
 
-  testWidgets('renders the grouped notes carried by the release', (
+  testWidgets('shows the version and the bullets of the release', (
     tester,
   ) async {
     final container = await pumpApp(tester);
 
     final shown = container
         .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: release(_bodyWith(_payload)));
+        .checkUpdateResultHandle(data: release(_notes));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('v0.8.96'), findsOneWidget);
-    expect(find.textContaining('Re-import backups'), findsOneWidget);
-    expect(find.textContaining('Override scripts'), findsOneWidget);
-    expect(find.textContaining('Breaking changes'), findsOneWidget);
-
-    await tapCancel(tester);
-    await shown;
-  });
-
-  testWidgets('localizes the group titles but not the entries', (tester) async {
-    final container = await pumpApp(tester, locale: const Locale('zh', 'CN'));
-
-    final shown = container
-        .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: release(_bodyWith(_payload)));
-    await tester.pumpAndSettle();
-
-    // Entry copy comes from the release payload and is English only; the group
-    // headings still follow the app locale.
-    expect(find.textContaining('新功能'), findsOneWidget);
-    expect(find.textContaining('Override scripts'), findsOneWidget);
-
-    await tapCancel(tester);
-    await shown;
-  });
-
-  testWidgets('falls back to the bullets of a release without a payload', (
-    tester,
-  ) async {
-    final container = await pumpApp(tester);
-
-    final shown = container
-        .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: release(_bulletsOnly));
-    await tester.pumpAndSettle();
-
     expect(find.textContaining('- Override scripts'), findsOneWidget);
 
     await tapCancel(tester);
@@ -166,7 +114,7 @@ void main() {
 
     final shown = container
         .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: release(_bodyWith(_payload)));
+        .checkUpdateResultHandle(data: release(_notes));
     await tester.pumpAndSettle();
     await tapCancel(tester);
     await shown;
@@ -227,7 +175,7 @@ void main() {
       final container = await pumpApp(tester);
       final shown = container
           .read(commonActionProvider.notifier)
-          .checkUpdateResultHandle(data: release(_bulletsOnly), isUser: true);
+          .checkUpdateResultHandle(data: release(_notes), isUser: true);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Update'));
       await tester.pump();

@@ -2384,21 +2384,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get changelogBreaking => '重大变更';
-
-  @override
-  String get changelogFeatures => '新功能';
-
-  @override
-  String get changelogFixes => '问题修复';
-
-  @override
-  String get changelogPerformance => '性能优化';
-
-  @override
-  String get changelogReverts => '已回滚';
-
-  @override
   String get close => '关闭';
 
   @override
