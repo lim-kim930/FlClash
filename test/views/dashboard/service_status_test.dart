@@ -1023,7 +1023,7 @@ void main() {
     await tester.pumpAndSettle();
     await openManage(tester);
 
-    expect(find.byGlyph(AppGlyphs.dragHandle), findsNothing);
+    expect(find.byGlyph(Glyphs.dragHandle), findsNothing);
     final row = find.widgetWithText(
       DecorationListItem,
       ServiceTarget.google.label,

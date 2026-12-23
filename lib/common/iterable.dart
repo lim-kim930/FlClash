@@ -1,16 +1,4 @@
 extension IterableExt<E> on Iterable<E> {
-  Iterable<E> separated(E separator) sync* {
-    final iterator = this.iterator;
-    if (!iterator.moveNext()) return;
-
-    yield iterator.current;
-
-    while (iterator.moveNext()) {
-      yield separator;
-      yield iterator.current;
-    }
-  }
-
   Iterable<List<E>> chunks(int size) sync* {
     if (length == 0) return;
     final iterator = this.iterator;
@@ -20,19 +8,6 @@ extension IterableExt<E> on Iterable<E> {
         chunk.add(iterator.current);
       }
       yield chunk;
-    }
-  }
-
-  Iterable<E> fill(int length, {required E Function(int count) filler}) sync* {
-    int count = 0;
-    for (final item in this) {
-      yield item;
-      count++;
-      if (count >= length) return;
-    }
-    while (count < length) {
-      yield filler(count);
-      count++;
     }
   }
 }
@@ -45,19 +20,6 @@ extension ListExt<T> on List<T> {
     if (length > maxLength) {
       removeRange(0, length - maxLength);
     }
-  }
-
-  List<List<T>> batch(int maxConcurrent) {
-    final batches = (length / maxConcurrent).ceil();
-    final List<List<T>> res = [];
-    for (int i = 0; i < batches; i++) {
-      if (i != batches - 1) {
-        res.add(sublist(i * maxConcurrent, maxConcurrent * (i + 1)));
-      } else {
-        res.add(sublist(i * maxConcurrent, length));
-      }
-    }
-    return res;
   }
 
   List<T> copyAndPut(T data, bool Function(T element) test) {
@@ -90,14 +52,6 @@ extension ListExt<T> on List<T> {
       return last;
     }
     return defaultValue;
-  }
-
-  void addOrRemove(T value) {
-    if (contains(value)) {
-      remove(value);
-    } else {
-      add(value);
-    }
   }
 }
 

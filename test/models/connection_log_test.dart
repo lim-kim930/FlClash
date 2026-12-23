@@ -1,7 +1,6 @@
 import 'dart:collection';
 import 'dart:math';
 
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -402,19 +401,6 @@ void main() {
     expect(next.changesSince(next.revision), isEmpty);
     expect(log.changesSince(next.revision), isNull);
     expect(next['b']!.download, 2);
-  });
-
-  test('the failed connections are counted until they leave the history', () {
-    const failure = ConnectionFailure(kind: ConnectionFailureKind.refused);
-    var log = ConnectionLog(
-      1,
-    ).open([_connection('a').copyWith(closedAt: _t0, failure: failure)]);
-    expect(log.failedCount, 1);
-
-    log = log.open([_connection('b', second: 1).copyWith(closedAt: _t0)]);
-
-    expect(_ids(log), ['b']);
-    expect(log.failedCount, 0);
   });
 
   test('polls taken change by change leave the log a full snapshot would', () {

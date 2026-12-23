@@ -215,15 +215,6 @@ extension TrackerInfoExt on TrackerInfo {
     return metadata.destinationIP;
   }
 
-  String get progressText {
-    final process = metadata.process;
-    final uid = metadata.uid;
-    if (uid != 0) {
-      return '$process($uid)'.trim();
-    }
-    return process.trim();
-  }
-
   String get ruleText => rulePayload.isNotEmpty ? '$rule($rulePayload)' : rule;
 
   /// Of the routes the core names no rule for, only the Global mode shows.
@@ -589,8 +580,6 @@ extension TrafficExt on Traffic {
   String get trayTitle {
     return '${up.shortTraffic.show}/s\n${down.shortTraffic.show}/s';
   }
-
-  num get speed => up + down;
 }
 
 @freezed
@@ -805,17 +794,6 @@ abstract class Script with _$Script {
 }
 
 extension ScriptsExt on List<Script> {
-  Script? get(int? id) {
-    if (id == null) {
-      return null;
-    }
-    final index = indexWhere((script) => script.id == id);
-    if (index != -1) {
-      return this[index];
-    }
-    return null;
-  }
-
   bool hasLabel(String label, {Script? except}) {
     return any((script) => script.id != except?.id && script.label == label);
   }
@@ -830,8 +808,6 @@ extension ScriptsExt on List<Script> {
 }
 
 extension ScriptExt on Script {
-  String get fileName => '$id.js';
-
   String get updatingKey => 'script_$id';
 
   Future<String> get path async => appPath.getScriptPath(id.toString());

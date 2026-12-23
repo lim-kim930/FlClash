@@ -8,16 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 import 'package:yaml/yaml.dart';
 
-void main() {
-  test('encoding helpers round-trip structured data', () async {
-    final encoded = jsonEncode({
-      'name': 'FlClash',
-      'values': [1, true, null],
-    });
-    final decoded = await decodeJSONTask<Map<String, dynamic>>(encoded);
+Map<String, dynamic> _rawConfig(String json) =>
+    jsonDecode(json) as Map<String, dynamic>;
 
-    expect(decoded['name'], 'FlClash');
-    expect(decoded['values'], [1, true, null]);
+void main() {
+  test('encodeYamlTask writes YAML', () async {
     expect(await encodeYamlTask({'enabled': true}), contains('enabled: true'));
   });
 
@@ -148,7 +143,7 @@ void main() {
   test(
     'makeRealProfileTask normalizes runtime config and added rules',
     () async {
-      final rawConfig = await decodeJSONTask<Map<String, dynamic>>(
+      final rawConfig = _rawConfig(
         jsonEncode({
           'dns': {
             'enable': true,
@@ -253,7 +248,7 @@ void main() {
       String? defaultExitTarget,
       List<Rule>? addedRules,
     }) async {
-      final rawConfig = await decodeJSONTask<Map<String, dynamic>>(
+      final rawConfig = _rawConfig(
         jsonEncode({
           'proxies': [
             {'name': 'HK', 'type': 'ss'},
@@ -353,7 +348,7 @@ void main() {
   test(
     'makeRealProfileTask lets the app setting own the geo updater',
     () async {
-      final rawConfig = await decodeJSONTask<Map<String, dynamic>>(
+      final rawConfig = _rawConfig(
         jsonEncode({'geo-auto-update': true, 'geo-update-interval': 6}),
       );
 
@@ -382,7 +377,7 @@ void main() {
 
   // A profile-shipped loopback skip-auth-prefixes would bypass the credentials.
   test('makeRealProfileTask lets the app own local authentication', () async {
-    final rawConfig = await decodeJSONTask<Map<String, dynamic>>(
+    final rawConfig = _rawConfig(
       jsonEncode({
         'authentication': ['subscription:injected'],
         'skip-auth-prefixes': ['127.0.0.1/32'],
@@ -452,7 +447,7 @@ void main() {
   });
 
   test('makeRealProfileTask keeps the DNS keys it cannot edit', () async {
-    final rawConfig = await decodeJSONTask<Map<String, dynamic>>(
+    final rawConfig = _rawConfig(
       jsonEncode({
         'dns': {
           'enable': false,
@@ -715,9 +710,7 @@ void main() {
 
   group('makeRealProfileTask interface-name mode', () {
     Future<YamlMap> runWith(PatchClashConfig realPatchConfig) async {
-      final rawConfig = await decodeJSONTask<Map<String, dynamic>>(
-        jsonEncode({'interface-name': 'en0'}),
-      );
+      final rawConfig = _rawConfig(jsonEncode({'interface-name': 'en0'}));
 
       final result = await makeRealProfileTask(
         MakeRealProfileState(
@@ -772,9 +765,7 @@ void main() {
         MakeRealProfileState(
           profilesPath: '/profiles',
           profileId: 14,
-          rawConfig: await decodeJSONTask<Map<String, dynamic>>(
-            jsonEncode(rawConfig),
-          ),
+          rawConfig: _rawConfig(jsonEncode(rawConfig)),
           realPatchConfig: realPatchConfig,
           appendSystemDns: false,
           proxyGroups: const [],

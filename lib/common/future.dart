@@ -57,15 +57,6 @@ class ResolveOnce<T> {
   }
 }
 
-extension CompleterExt<T> on Completer<T> {
-  void safeCompleter(T value) {
-    if (isCompleted) {
-      return;
-    }
-    complete(value);
-  }
-}
-
 /// One isolate run at a time; [_onResult] gets only the latest input's result.
 class LatestCompute<I, O> {
   final ComputeCallback<I, O> _task;

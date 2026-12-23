@@ -258,10 +258,9 @@ void main() {
       });
     });
 
-    test('pre takes the newest dev release from the list', () async {
+    test('pre takes the newest release from the list', () async {
       final request = requestAnswering({
         api: () => json([
-          listed('v1.3.0-rs.4', body: 'rs'),
           listed('v1.3.0-pre.9', draft: true),
           listed('v1.3.0-pre.2', body: 'pre 2'),
           listed('v1.3.0-pre.10', body: 'pre 10'),
@@ -286,11 +285,12 @@ void main() {
       );
     });
 
-    test('pre looks past a full page with no dev release on it', () async {
+    test('pre looks past a full page of drafts', () async {
       final request = Request()
         ..dio.httpClientAdapter = _PageAdapter({
-          '1': () =>
-              json([for (var i = 1; i <= 100; i++) listed('v1.3.0-rs.$i')]),
+          '1': () => json([
+            for (var i = 1; i <= 100; i++) listed('v1.4.0-pre.$i', draft: true),
+          ]),
           '2': () => json([listed('v1.3.0-pre.2')]),
         });
 

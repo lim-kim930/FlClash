@@ -46,10 +46,6 @@ class AutoLaunch {
 
   Future<bool> get isEnable => entry.isEnabled();
 
-  Future<bool> enable() => entry.setEnabled(true);
-
-  Future<bool> disable() => entry.setEnabled(false);
-
   Future<void> _update = Future.value();
 
   /// The bridge runs each call on its own worker, so an update waits for the

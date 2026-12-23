@@ -64,8 +64,10 @@ void main() {
     controller.only(RecordFacetKind.proxy, 'Other');
 
     expect(controller.conditions, [excluded, host]);
-    expect(controller.selectedOf(RecordFacetKind.proxy), ['Other']);
-    expect(controller.selectedOf(RecordFacetKind.app), isEmpty);
+    expect(
+      [for (final filter in controller.filters) (filter.kind, filter.value)],
+      [(RecordFacetKind.proxy, 'Other')],
+    );
   });
 
   test('letting one condition alone through its field keeps exclusions', () {

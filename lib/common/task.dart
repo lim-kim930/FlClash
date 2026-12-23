@@ -9,14 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 
-Future<T> decodeJSONTask<T>(String data) async {
-  return compute<String, T>(_decodeJSON, data);
-}
-
-Future<T> _decodeJSON<T>(String content) async {
-  return json.decode(content);
-}
-
 Future<String> encodeYamlTask<T>(T data) async {
   return compute<T, String>(_encodeYaml, data);
 }

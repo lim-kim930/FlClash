@@ -163,11 +163,6 @@ class ConditionFilterController<T extends Object, S extends Enum>
 
   int countOf(S status) => _statusCounts[status] ?? 0;
 
-  List<String> selectedOf(RecordFacetKind kind) => [
-    for (final filter in filters)
-      if (filter.kind == kind) filter.value,
-  ];
-
   void clear(RecordFacetKind kind) {
     for (final filter in [...filters]) {
       if (filter.kind == kind) {

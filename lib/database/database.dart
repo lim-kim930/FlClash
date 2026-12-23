@@ -745,15 +745,6 @@ extension SimpleSelectStatementExt<T extends HasResultSet, D>
   }
 }
 
-extension JoinedSelectStatementExt<T extends HasResultSet, D>
-    on JoinedSelectStatement<T, D> {
-  Selectable<int> get count {
-    final countExp = countAll();
-    addColumns([countExp]);
-    return map((row) => row.read(countExp)!);
-  }
-}
-
 Future<T> _readFile<T>(
   String path,
   Future<T> Function(Database db) read,

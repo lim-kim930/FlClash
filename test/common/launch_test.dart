@@ -50,17 +50,11 @@ void main() {
     expect(AutoLaunch(), same(autoLaunch));
   });
 
-  test('each call delegates straight to the entry', () async {
+  test('isEnable reads the entry', () async {
     entry.enabled = true;
+
     expect(await autoLaunch.isEnable, isTrue);
-
-    expect(await autoLaunch.disable(), isTrue);
-    expect(entry.enabled, isFalse);
-
-    expect(await autoLaunch.enable(), isTrue);
-    expect(entry.enabled, isTrue);
-
-    expect(entry.calls, ['isEnabled', 'disable', 'enable']);
+    expect(entry.calls, ['isEnabled']);
   });
 
   test('a debug build never registers autostart', () async {

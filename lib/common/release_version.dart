@@ -1,5 +1,3 @@
-import 'package:fl_clash/common/release_asset.dart';
-
 /// `+M` rebuilds a prerelease after a fix: it only breaks a precedence tie, so
 /// `-pre.3` is offered `-pre.3+1` and nothing ranks it above `-pre.4`.
 final class ReleaseVersion implements Comparable<ReleaseVersion> {
@@ -32,11 +30,6 @@ final class ReleaseVersion implements Comparable<ReleaseVersion> {
       build: match[5] == null ? 0 : int.parse(match[5]!),
     );
   }
-
-  bool get isPrerelease => prerelease.isNotEmpty;
-
-  ReleaseLine get line =>
-      prerelease.firstOrNull == 'rs' ? ReleaseLine.rs : ReleaseLine.dev;
 
   @override
   int compareTo(ReleaseVersion other) {
@@ -87,11 +80,10 @@ int _compareIdentifier(String a, String b) {
   };
 }
 
-List<String> releaseTagsNewestFirst(Iterable<String> tags, ReleaseLine line) {
+List<String> releaseTagsNewestFirst(Iterable<String> tags) {
   final versions = [
     for (final tag in tags)
-      if (ReleaseVersion.tryParse(tag) case final version?
-          when version.line == line)
+      if (ReleaseVersion.tryParse(tag) case final version?)
         (tag: tag, version: version),
   ]..sort((a, b) => b.version.compareTo(a.version));
   return [for (final entry in versions) entry.tag];

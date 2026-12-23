@@ -37,10 +37,6 @@ extension StringExtension on String {
     return parts.length > 1 ? parts : this;
   }
 
-  int compareToLower(String other) {
-    return toLowerCase().compareTo(other.toLowerCase());
-  }
-
   String get countryFlagEmoji {
     final code = toUpperCase();
     if (!RegExp(r'^[A-Z]{2}$').hasMatch(code)) {
@@ -51,26 +47,6 @@ extension StringExtension on String {
       code.codeUnitAt(0) - 0x41 + regionalIndicatorA,
       code.codeUnitAt(1) - 0x41 + regionalIndicatorA,
     ]);
-  }
-
-  String safeSubstring(int start, [int? end]) {
-    if (isEmpty) return '';
-    final safeStart = start.clamp(0, length);
-    if (end == null) {
-      return substring(safeStart);
-    }
-    final safeEnd = end.clamp(safeStart, length);
-    return substring(safeStart, safeEnd);
-  }
-
-  List<int> get encodeUtf16LeWithBom {
-    final byteData = ByteData(length * 2);
-    final bom = [0xFF, 0xFE];
-    for (int i = 0; i < length; i++) {
-      final int charCode = codeUnitAt(i);
-      byteData.setUint16(i * 2, charCode, Endian.little);
-    }
-    return bom + byteData.buffer.asUint8List();
   }
 
   Uint8List? get getBase64 {
@@ -98,28 +74,9 @@ extension StringExtension on String {
     return (Uri.tryParse(this)?.path ?? this).toLowerCase().endsWith('.svg');
   }
 
-  bool get isRegex {
-    try {
-      RegExp(this);
-      return true;
-    } catch (e) {
-      commonPrint.log(e.toString());
-      return false;
-    }
-  }
-
   String toMd5() {
     final bytes = utf8.encode(this);
     return md5.convert(bytes).toString();
-  }
-
-  Future<T> decodeJson<T>() async {
-    const thresholdLimit = 51200;
-    if (length < thresholdLimit) {
-      return json.decode(this);
-    } else {
-      return decodeJSONTask<T>(this);
-    }
   }
 
   String? get value {

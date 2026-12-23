@@ -44,8 +44,8 @@ pub-get: ## flutter pub get
 doctor: ## Report missing toolchains: Flutter, Go, cargo, NDK, JDK, packaging tools
 	bash tool/doctor.sh
 
-hooks: ## Install the pre-commit, pre-push and commit-msg git hooks
-	pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
+hooks: ## Install the pre-commit and commit-msg git hooks
+	pre-commit install --hook-type pre-commit --hook-type commit-msg
 
 worktrees: ## List worktrees with their owner tool and dirty state
 	bash tool/worktrees.sh list

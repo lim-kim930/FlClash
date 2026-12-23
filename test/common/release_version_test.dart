@@ -1,5 +1,4 @@
 import 'package:fl_clash/common/app_update.dart';
-import 'package:fl_clash/common/release_asset.dart';
 import 'package:fl_clash/common/release_version.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,12 +28,6 @@ void main() {
       expect(_v('v1.2.0-pre.2+1').comparePrecedence(_v('v1.2.0-pre.2')), 0);
     });
 
-    test('orders rs prereleases the same way', () {
-      expect(_v('v1.2.0-rs.2'), lessThan(_v('v1.2.0-rs.10')));
-      expect(_v('v1.2.0-rs.2+1'), greaterThan(_v('v1.2.0-rs.2')));
-      expect(_v('v1.2.0-rs.10'), lessThan(_v('v1.2.1-rs.1')));
-    });
-
     test('follows semver for identifiers of mixed kinds', () {
       expect(_v('v1.0.0-alpha'), lessThan(_v('v1.0.0-alpha.1')));
       expect(_v('v1.0.0-1'), lessThan(_v('v1.0.0-alpha')));
@@ -50,14 +43,6 @@ void main() {
       );
     });
 
-    test('reads the line from the first prerelease identifier', () {
-      expect(_v('v1.2.0').line, ReleaseLine.dev);
-      expect(_v('v1.2.0-pre.1').line, ReleaseLine.dev);
-      expect(_v('v1.2.0-rs.1+2').line, ReleaseLine.rs);
-      expect(_v('v1.2.0-pre.1').isPrerelease, isTrue);
-      expect(_v('v1.2.0').isPrerelease, isFalse);
-    });
-
     test('accepts a version without the v and rejects what is no tag', () {
       expect(_v('1.2.3').compareTo(_v('v1.2.3')), 0);
       expect(ReleaseVersion.tryParse('latest'), isNull);
@@ -67,35 +52,27 @@ void main() {
     });
 
     test('prints back the tag it was read from', () {
-      for (final tag in ['v1.2.3', 'v1.2.3-pre.4', 'v1.2.3-rs.1+2']) {
+      for (final tag in ['v1.2.3', 'v1.2.3-pre.4', 'v1.2.3-pre.1+2']) {
         expect(_v(tag).toString(), tag);
       }
     });
   });
 
-  group('releaseTagsNewestFirst', () {
+  test('releaseTagsNewestFirst orders by version, not by listing', () {
     const tags = [
       'v1.2.0',
-      'v1.2.1-rs.3',
       'v1.2.1-pre.2',
       'v1.2.1-pre.10',
       'nightly',
       'v1.2.1-pre.2+4',
     ];
 
-    test('orders by version, not by listing', () {
-      expect(releaseTagsNewestFirst(tags, ReleaseLine.dev), [
-        'v1.2.1-pre.10',
-        'v1.2.1-pre.2+4',
-        'v1.2.1-pre.2',
-        'v1.2.0',
-      ]);
-    });
-
-    test('keeps to its own line', () {
-      expect(releaseTagsNewestFirst(tags, ReleaseLine.rs), ['v1.2.1-rs.3']);
-      expect(releaseTagsNewestFirst(['v1.2.0-rs.1'], ReleaseLine.dev), isEmpty);
-    });
+    expect(releaseTagsNewestFirst(tags), [
+      'v1.2.1-pre.10',
+      'v1.2.1-pre.2+4',
+      'v1.2.1-pre.2',
+      'v1.2.0',
+    ]);
   });
 
   group('installedReleaseVersion', () {

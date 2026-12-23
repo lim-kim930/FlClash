@@ -6,23 +6,6 @@ import 'package:yaml/yaml.dart';
 
 import 'steps.dart';
 
-ReleaseLine releaseLineOf(String buildConfig) {
-  final config = loadYaml(buildConfig);
-  if (config is YamlMap) {
-    if (config.containsKey('concord_dir')) return ReleaseLine.rs;
-    if (config.containsKey('core_dir')) return ReleaseLine.dev;
-  }
-  throw const PackageError(
-    'build_config.yaml names neither concord_dir nor core_dir',
-  );
-}
-
-ReleaseLine detectReleaseLine(String root) {
-  return releaseLineOf(
-    File(p.join(root, 'build_config.yaml')).readAsStringSync(),
-  );
-}
-
 String pubspecVersionOf(String root) {
   final pubspec = loadYaml(
     File(p.join(root, 'pubspec.yaml')).readAsStringSync(),
@@ -46,17 +29,9 @@ Future<ResolvedVersion> resolveVersion(String root, {String? tag}) async {
     'rev-parse',
     'HEAD',
   ], workingDirectory: root);
-  final line = detectReleaseLine(root);
   tag ??= _tagFromEnvironment() ?? await _tagAtHead(root);
   if (tag != null) {
-    final version = releaseVersionOfTag(tag);
-    if (isRsReleaseVersion(version) != (line == ReleaseLine.rs)) {
-      throw PackageError(
-        'tag $tag does not name the ${line.name} line, and both lines '
-        'publish under the same file names',
-      );
-    }
-    return (version: version, commit: commit, tag: tag);
+    return (version: releaseVersionOfTag(tag), commit: commit, tag: tag);
   }
   final seconds = await capture('git', [
     'show',
@@ -70,7 +45,7 @@ Future<ResolvedVersion> resolveVersion(String root, {String? tag}) async {
   );
   final base = pubspecVersionOf(root).split('+').first;
   return (
-    version: nightlyReleaseVersion(line, base, date, commit),
+    version: nightlyReleaseVersion(base, date, commit),
     commit: commit,
     tag: null,
   );

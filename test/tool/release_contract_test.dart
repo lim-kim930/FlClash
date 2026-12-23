@@ -24,7 +24,6 @@ Future<void> _writeRelease(
       root: Directory.current.path,
       os: os,
       arch: android ? ReleaseArch.universal : arch,
-      line: ReleaseLine.dev,
       version: _version,
       channel: 'stable',
       commit: 'c' * 40,

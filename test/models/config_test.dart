@@ -504,7 +504,6 @@ void main() {
       'missing geo auto-update uses the default and saved false stays off',
       () {
         expect(PatchClashConfig.fromJson({}).geoAutoUpdate, isTrue);
-        expect(PatchClashConfig.safeFormJson(null).geoAutoUpdate, isTrue);
         final saved = PatchClashConfig.fromJson({'geo-auto-update': false});
         expect(saved.geoAutoUpdate, isFalse);
         expect(

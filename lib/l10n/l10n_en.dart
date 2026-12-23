@@ -1490,9 +1490,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scriptFailed => 'The script failed';
 
   @override
-  String get sourceIp => 'Source IP';
-
-  @override
   String get noResolve => 'Don\'t resolve IP';
 
   @override
@@ -1801,13 +1798,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connecting => 'Connecting…';
-
-  @override
-  String get restartCoreTip => 'Are you sure you want to restart the core?';
-
-  @override
-  String get forceRestartCoreTip =>
-      'Are you sure you want to force restart the core?';
 
   @override
   String get dnsHijacking => 'DNS hijacking';
@@ -3353,12 +3343,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get traffic => 'Traffic';
 
   @override
-  String get totalDownload => 'Downloaded';
-
-  @override
-  String get totalUpload => 'Uploaded';
-
-  @override
   String get initiatorShort => 'From';
 
   @override
@@ -3444,9 +3428,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyDestination => 'Copy destination';
-
-  @override
-  String get batchLineInputTip => 'One item per line';
 
   @override
   String get downloadingUpdate => 'Downloading update';

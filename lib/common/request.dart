@@ -25,7 +25,6 @@ class Request {
   /// off, because what it fetches is installed, on Windows as administrator.
   @visibleForTesting
   late final Dio releaseDio;
-  String? userAgent;
 
   ProviderReader? _read;
 
@@ -152,7 +151,7 @@ class Request {
           break;
         }
       }
-      throw FormatException('No ${appReleaseLine.name} release in the list');
+      throw const FormatException('No release in the list');
     } on DioException catch (error) {
       commonPrint.log(
         'release list API failed: ${compactError(error)}',
@@ -166,11 +165,11 @@ class Request {
     for (final tag in _candidates(releaseTagsOfFeed(response.data ?? ''))) {
       if (await _hasChecksums(tag)) return {'tag_name': tag};
     }
-    throw FormatException('No ${appReleaseLine.name} release in the feed');
+    throw const FormatException('No release in the feed');
   }
 
   Iterable<String> _candidates(Iterable<String> tags) =>
-      releaseTagsNewestFirst(tags, appReleaseLine).where(namesReleaseFiles);
+      releaseTagsNewestFirst(tags).where(namesReleaseFiles);
 
   bool _namesChecksums(List<dynamic> assets, String tag) {
     final name = updateChecksumsName(tag);

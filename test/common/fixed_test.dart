@@ -88,15 +88,6 @@ void main() {
       expect(before, [1, 2]);
     });
 
-    test('replace swaps items in a new generation', () {
-      final first = FixedList(3, list: [1, 2, 3]);
-      final before = first.list;
-      final second = first.replace({0: 10, 2: 30});
-      expect(second.list, [10, 2, 30]);
-      expect(second.revision, first.revision + 1);
-      expect(before, [1, 2, 3]);
-    });
-
     test('append still honours maxLength', () {
       var list = FixedList<int>(2);
       for (var i = 1; i <= 4; i++) {

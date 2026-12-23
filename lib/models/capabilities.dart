@@ -154,10 +154,3 @@ class ConfigWarning {
   @override
   int get hashCode => Object.hash(level, path, message);
 }
-
-extension ConfigWarningsExt on Iterable<ConfigWarning> {
-  List<ConfigWarning> get warnings => [
-    for (final item in this)
-      if (item.level == ConfigWarningLevel.warning) item,
-  ];
-}

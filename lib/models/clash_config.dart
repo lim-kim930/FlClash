@@ -384,15 +384,6 @@ extension CustomProxyExt on CustomProxy {
     null => null,
   };
 
-  String? get address {
-    final server = this.server;
-    if (server == null || server.isEmpty) {
-      return null;
-    }
-    final port = this.port;
-    return port == null ? server : '$server:$port';
-  }
-
   List<String> get searchFields => [name, type, ?server];
 
   Set<String> get requiredKeys => switch (type) {
@@ -2210,13 +2201,6 @@ abstract class PatchClashConfig with _$PatchClashConfig {
           _withLegacyTunOverride(_withLegacyDnsOverrideKeys(json)),
         ),
       );
-
-  factory PatchClashConfig.safeFormJson(Map<String, Object?>? json) {
-    if (json == null) {
-      return defaultClashConfig;
-    }
-    return decodeSalvaging('clash config', json, PatchClashConfig.fromJson);
-  }
 }
 
 extension PatchClashConfigExt on PatchClashConfig {

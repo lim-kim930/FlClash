@@ -53,8 +53,6 @@ class _Entries {
   var slots = 0;
   var seq = 0;
 
-  var failed = 0;
-
   final changes = Queue<(int, ConnectionChange)>();
 
   var changesFrom = 0;
@@ -91,8 +89,6 @@ class ConnectionLog {
       Int32List.sublistView(_entries.generations, 0, _entries.slots).sublist(0);
 
   int get activeCount => _entries.byId.length - _entries.closedOrder.length;
-
-  int get failedCount => _entries.failed;
 
   ConnectionLog cleared() {
     final remaining = ConnectionLog(closedCapacity).open([
@@ -453,10 +449,6 @@ class ConnectionLog {
   }
 
   void _replace(_Entry entry, TrackerInfo info) {
-    final entries = _entries;
-    if ((entry.info.failure != null) != (info.failure != null)) {
-      entries.failed += info.failure != null ? 1 : -1;
-    }
     entry.info = info;
     _writeTraffic(entry.slot, info);
   }
@@ -482,9 +474,6 @@ class ConnectionLog {
       trimmed[id] = _infoOf(entry);
       if (trimmed.length > closedCapacity) {
         trimmed.remove(trimmed.keys.first);
-      }
-      if (entry.info.failure != null) {
-        entries.failed--;
       }
       entries.freeSlots.add(entry.slot);
       entries.generations[entry.slot]++;
@@ -529,9 +518,6 @@ class ConnectionLog {
     entries.bySlot[entry.slot] = entry;
     entries.open[entry.slot] = trackerInfo.isActive ? 1 : 0;
     _writeTraffic(entry.slot, trackerInfo);
-    if (trackerInfo.failure != null) {
-      entries.failed++;
-    }
     if (!trackerInfo.isActive) {
       entries.closedOrder.add(trackerInfo.id);
     }

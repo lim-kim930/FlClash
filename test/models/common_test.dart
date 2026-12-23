@@ -134,16 +134,14 @@ void main() {
       );
 
       expect(trackerInfo.title, 'example.com');
-      expect(trackerInfo.progressText, 'Browser(501)');
     });
   });
 
   group('TrafficExt', () {
-    test('formats tray title and total speed', () {
+    test('formats the tray title', () {
       const traffic = Traffic(up: 1024, down: 2048);
 
       expect(traffic.trayTitle, '1 KB/s\n2 KB/s');
-      expect(traffic.speed, 3072);
     });
   });
 

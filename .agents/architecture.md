@@ -1790,9 +1790,8 @@ and step without building, for any platform.
   `windows/packaging/exe/inno_setup.iss` takes `{{NAME}}` placeholders, filled by `innoVariables`, and nothing else.
 - Names come from `releaseAssetName` in `lib/common/release_asset.dart`, which the in-app updater also uses:
   `FlClash-<version>-<os>-<arch>[-<form>].<ext>`. The version is the `v*` tag on `HEAD` without its `v` and, for a
-  beta, without `-beta.N`, else `<pubspec version>-nightly.<commit date>.<sha7>`. The packager also knows upstream's
-  second release line, `rs`, which a `build_config.yaml` naming `concord_dir` instead of `core_dir` selects; this fork
-  builds only `dev`, so an `-rs` tag is refused. The form is `setup` or `portable` on Windows and absent elsewhere.
+  beta, without `-beta.N`, else `<pubspec version>-nightly.<commit date>.<sha7>`. The form is `setup` or `portable` on
+  Windows and absent elsewhere.
 - Each run writes `dist/manifest.json` and `FlClash-<version>-SHA256SUMS`. The release job merges the per-platform
   runs with `dart run tool/package.dart merge` and checks the result with `check` (Release File Names in
   `commands.md`); the download table in its notes lists the merged manifest.

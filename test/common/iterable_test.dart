@@ -2,23 +2,6 @@ import 'package:fl_clash/common/iterable.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('IterableExt.separated', () {
-    test('inserts separator between elements', () {
-      final result = [1, 2, 3].separated(0).toList();
-      expect(result, [1, 0, 2, 0, 3]);
-    });
-
-    test('returns single element without separator', () {
-      final result = [1].separated(0).toList();
-      expect(result, [1]);
-    });
-
-    test('returns empty for empty iterable', () {
-      final result = <int>[].separated(0).toList();
-      expect(result, isEmpty);
-    });
-  });
-
   group('IterableExt.chunks', () {
     test('splits into equal chunks', () {
       final result = [1, 2, 3, 4].chunks(2).toList();
@@ -50,23 +33,6 @@ void main() {
     });
   });
 
-  group('IterableExt.fill', () {
-    test('pads with filler when shorter', () {
-      final result = [1, 2].fill(5, filler: (i) => 0).toList();
-      expect(result, [1, 2, 0, 0, 0]);
-    });
-
-    test('truncates when longer', () {
-      final result = [1, 2, 3, 4].fill(2, filler: (i) => 0).toList();
-      expect(result, [1, 2]);
-    });
-
-    test('provides index to filler', () {
-      final result = [].fill(3, filler: (i) => i * 10).toList();
-      expect(result, [0, 10, 20]);
-    });
-  });
-
   group('ListExt.truncate', () {
     test('removes from beginning when over max', () {
       final list = [1, 2, 3, 4, 5];
@@ -84,24 +50,6 @@ void main() {
       final list = [1, 2, 3];
       list.truncate(0);
       expect(list, [1, 2, 3]);
-    });
-  });
-
-  group('ListExt.batch', () {
-    test('splits into batches', () {
-      final result = [1, 2, 3, 4, 5].batch(2);
-      expect(result, [
-        [1, 2],
-        [3, 4],
-        [5],
-      ]);
-    });
-
-    test('single batch when size >= length', () {
-      final result = [1, 2].batch(5);
-      expect(result, [
-        [1, 2],
-      ]);
     });
   });
 
@@ -160,20 +108,6 @@ void main() {
 
     test('returns default for empty list', () {
       expect(<int>[].safeLast(0), 0);
-    });
-  });
-
-  group('ListExt.addOrRemove', () {
-    test('adds when not present', () {
-      final list = [1, 2, 3];
-      list.addOrRemove(4);
-      expect(list, [1, 2, 3, 4]);
-    });
-
-    test('removes when present', () {
-      final list = [1, 2, 3];
-      list.addOrRemove(2);
-      expect(list, [1, 3]);
     });
   });
 

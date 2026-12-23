@@ -12,7 +12,6 @@ import '../../tool/src/package/linux.dart';
 import '../../tool/src/package/manifest.dart';
 import '../../tool/src/package/steps.dart';
 import '../../tool/src/package/tools.dart';
-import '../../tool/src/package/version.dart';
 import '../../tool/src/package/windows.dart';
 
 PackageContext _context(
@@ -24,7 +23,6 @@ PackageContext _context(
     root: Directory.current.path,
     os: os,
     arch: arch,
-    line: ReleaseLine.rs,
     version: '0.9.4-pre.2',
     channel: 'pre',
     commit: '394f5bb82a524db3838aa441a8a348d038666ad7',
@@ -163,12 +161,6 @@ hooks:
       'arm_aarch64',
     );
     expect(appImageArch(_context(ReleaseOs.linux)), 'x86_64');
-  });
-
-  test('the line follows the core build_config.yaml builds', () {
-    expect(releaseLineOf('concord_dir: concord\n'), ReleaseLine.rs);
-    expect(releaseLineOf('core_dir: core\n'), ReleaseLine.dev);
-    expect(() => releaseLineOf('x: 1\n'), throwsA(isA<PackageError>()));
   });
 
   test('plans every target under its release name', () {
@@ -357,15 +349,14 @@ hooks:
       ReleaseOs os,
       ReleaseArch arch,
       String extension, {
-      ReleaseLine line = ReleaseLine.rs,
+      String version = '0.9.4',
     }) {
       Directory(directory).createSync(recursive: true);
       final context = PackageContext(
         root: Directory.current.path,
         os: os,
         arch: arch,
-        line: line,
-        version: '0.9.4',
+        version: version,
         channel: 'stable',
         commit: 'c' * 40,
         pubspecVersion: '0.9.4+1',
@@ -401,7 +392,6 @@ hooks:
           'name': 'FlClash-0.9.4-linux-amd64.deb',
           'sha256': entry.sha256,
           'size': entry.name.length,
-          'line': 'rs',
           'version': '0.9.4',
           'channel': 'stable',
           'os': 'linux',
@@ -458,18 +448,26 @@ hooks:
       );
     });
 
-    test('keeps one line and version per manifest', () async {
+    test('keeps one version per manifest', () async {
       final dir = p.join(temp.path, 'a');
-      final rs = await artifact(dir, ReleaseOs.linux, ReleaseArch.amd64, 'deb');
-      final dev = await artifact(
+      final one = await artifact(
+        dir,
+        ReleaseOs.linux,
+        ReleaseArch.amd64,
+        'deb',
+      );
+      final other = await artifact(
         dir,
         ReleaseOs.linux,
         ReleaseArch.amd64,
         'rpm',
-        line: ReleaseLine.dev,
+        version: '0.9.5',
       );
 
-      expect(() => writeManifest(dir, [rs, dev]), throwsA(isA<PackageError>()));
+      expect(
+        () => writeManifest(dir, [one, other]),
+        throwsA(isA<PackageError>()),
+      );
     });
   });
 }
