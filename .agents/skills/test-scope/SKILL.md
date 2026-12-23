@@ -8,8 +8,8 @@ description: Use when about to run `flutter test`, `dart run tool/test.dart`, `g
 Size every check to the change. The commands live in `.agents/commands.md` (Testing, Native Component Verification,
 Verify) and `make help`; this skill decides which of them a change runs and where.
 
-`AGENTS.md` sets the limit: the host runs format and syntax checks, static analysis, and affected Dart tests that load
-no native library, with both build hooks off (Local preflight in `.agents/commands.md`). Everything else runs in CI.
+`AGENTS.md` sets the limit: the host runs format and syntax checks, static analysis and Dart tests, with both build
+hooks off (Local preflight in `.agents/commands.md`). Builds and tests that load a native library run in CI.
 
 ## What a Change Runs
 
@@ -33,8 +33,7 @@ no native library, with both build hooks off (Local preflight in `.agents/comman
 - Where a row names both, the host runs what stands before the semicolon.
 - Every branch push to `origin` runs all check jobs. A push that starts no run proves nothing; see Fork CI differences
   in `AGENTS.md`.
-- Report a check you did not run as skipped or left to CI, with the reason: the host limit, a missing toolchain
-  (`make doctor` names it), another platform, or no device. Never report it as passed.
+- Say which part only CI or a device can still verify, and never report it as passed.
 
 ## Which Tests
 
@@ -42,15 +41,14 @@ The root package's Flutter and Dart tests, sized to the change.
 
 - While editing, run only the tests of the files you changed: the mirrored path (`lib/a/b.dart` →
   `test/a/b_test.dart`), test files named for the same feature, and tests that import a changed file directly.
-- Before reporting a change done, run the test directories it touches with `dart run tool/test.dart <dir>...`, leaving
-  out files that load the Rust library and adding `test/lint` whenever `lib/` changed, since those tests scan all of
-  `lib/`. Name the directories and the test count from the run's last line in the report.
-- Never run the full suite on the host: CI's `dart` job runs it, with coverage, on every push. A change to a shared base
-  is proven only by that run: `pubspec.yaml` and `pubspec.lock`, the build hook in
-  `plugins/setup`, models and anything `build_runner` regenerates, `lib/common/` and the barrel files
-  (`lib/models/models.dart`, `lib/widgets/widgets.dart` and the like), `plugins/prism_ui`, `analysis_options.yaml` and
-  `lint_options.yaml`, and `test/helpers/` or `tool/test.dart`. Over half the test files import a barrel, so no import
-  graph narrows such a change.
+- Before reporting a change done, run the test directories it touches with `dart run tool/test.dart <dir>...`, adding
+  `test/lint` whenever `lib/` changed, since those tests scan all of `lib/`.
+- Run the full suite, `dart run tool/test.dart`, when the change touches a shared base: `pubspec.yaml` and
+  `pubspec.lock`, the build hook in `plugins/setup`, models and anything `build_runner` regenerates, `lib/common/` and
+  the barrel files (`lib/models/models.dart`, `lib/widgets/widgets.dart` and the like), `plugins/prism_ui`,
+  `analysis_options.yaml` and `lint_options.yaml`, and `test/helpers/` or `tool/test.dart`. Over half the test files
+  import a barrel, so no import graph narrows such a change. CI's `dart` job runs the suite again on every push, with
+  coverage and the Rust library.
 - Leave a test that only runs on another platform, such as a `cfg(target_os = "linux")` Rust test in
   `plugins/rust_api/rust` or a test that needs a display, to CI's job for that platform.
 - A host test never starts the real app or Core and never changes the host's network, proxy or system settings; see
@@ -63,14 +61,12 @@ fail there, it prints `N file(s) failed in a shared isolate; running them on the
 them alone, and that run decides the exit code; the bundle failures printed above that line do not.
 
 - `Every file above passes on its own` and exit 0: the run passed. Each listed file leans on, or is broken by, state
-  another file left; name it in the report. If the change touched the file or the global it trips on, fix it as Shared
-  Test Isolate in `.agents/rules.md` says.
+  another file left. If the change touched the file or the global it trips on, fix it as Shared Test Isolate in
+  `.agents/rules.md` says.
 - The rerun fails: a real failure.
 - `The run still fails: other failures came from files that ran on their own, or from no file the report names`: a
   real failure whatever the rerun found. Files with a library-level annotation such as `@TestOn` always run alone.
 - Passing your own `--file-reporter` turns the rerun off, so any failure fails the run.
-
-After a rerun, report the first run's count and the rerun's result, not just the last line.
 
 ## A Worktree Without the Go Core Build
 

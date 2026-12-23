@@ -555,8 +555,7 @@ notifier.update((state) => newValue);
 
 When testing freezed models with nested objects, always round-trip through `jsonEncode` and `jsonDecode`. Direct `fromJson(toJson())` fails for nested freezed types because `toJson()` stores child objects directly instead of maps.
 
-For async widgets, put visual cleanup in `finally` when the action may throw. Focused widget tests should cover success,
-failure, disposal, and any timer boundary that changes visible state.
+For async widgets, put visual cleanup in `finally` when the action may throw.
 
 ## Running the App Locally
 
@@ -590,17 +589,6 @@ Write what the change does, not that something changed: `perf(views): stop redoi
 `Optimize more details`.
 
 Install the hooks once with `pre-commit install --hook-type pre-commit --hook-type commit-msg`. CI analyzes every pushed branch, so no hook runs on push.
-
-### Fixup Commits
-
-A follow-up lands as a regular commit. Create a `fixup!` commit only when the user asks for one, aimed at the commit
-that introduced what it amends.
-
-- Only stable tags (`vX.Y.Z`) close a commit. A target reached only by beta tags (`vX.Y.Z-beta.N`) is still open
-  for fixups. A commit a stable tag contains takes no fixup, even on request; check with
-  `git tag --contains <target> | grep -v -- '-beta'`, which must print nothing.
-- Asking for a fixup means creating the `fixup!` commit only. Do not run `git rebase --autosquash`, amend, or otherwise
-  fold it into its target unless the user asks for the squash.
 
 ### Release Notes
 
@@ -637,7 +625,7 @@ Do not manually edit generated files under:
 - `lib/providers/generated/`
 - `lib/database/generated/`
 
-After schema, model, or provider changes, run build generation and include focused tests when behavior changes.
+After schema, model, or provider changes, run build generation.
 
 Flutter's `gen-l10n` writes `lib/l10n/` from `arb/` with the options in `l10n.yaml`. `pubspec.yaml` sets
 `generate: true`, so `flutter pub get` regenerates it; `flutter gen-l10n` does so on demand. The generated
@@ -652,12 +640,12 @@ neither package. Widgets come from `package:flutter/widgets.dart` and components
 `ThemeData` and the `ColorScheme` from `prism_ui`.
 
 Strings live in `arb/intl_en.arb` and `arb/intl_zh.arb`, flat JSON; the app ships no other language. Add a key to both,
-then regenerate with `flutter gen-l10n`. A key missing from a locale is generated with its English text and reported as untranslated, so add
-the translation rather than leaving it out. The only metadata is in `intl_en.arb`: a message with more than one
-placeholder declares them in the order the text first uses them, under `@key.placeholders`, since `gen-l10n` otherwise
-orders the parameters alphabetically and, as they are untyped `Object`s, a call written in text order would pass them
-swapped. `test/lint/dynamic_message_key_test.dart` enforces it. Chinese is `zh`; a setting saved as `zh_CN` by older
-versions still resolves to it.
+then regenerate with `flutter gen-l10n`. A key missing from a locale is generated with its English text and reported as
+untranslated, so add the translation rather than leaving it out. The only metadata is in `intl_en.arb`: a message with
+more than one placeholder declares them in the order the text first uses them, under `@key.placeholders`, since
+`gen-l10n` otherwise orders the parameters alphabetically and, as they are untyped `Object`s, a call written in text
+order would pass them swapped. `test/lint/dynamic_message_key_test.dart` enforces it. Chinese is `zh`; a setting saved
+as `zh_CN` by older versions still resolves to it.
 
 Labels for enum values go through the exhaustive switches in `lib/common/l10n_labels.dart`, never
 `Intl.message(<runtime string>)`. A key built from an enum name or a stored string is invisible to the analyzer, and

@@ -32,23 +32,21 @@ Read these only when the task touches their area:
   implementation plans, multiple-option proposals, or repeated confirmation; ask only when ambiguity, destructive
   impact, extra authority, or scope expansion could change the result.
 - The request sets the scope: an unrequested fix, cleanup, or refactor is a follow-up in the summary. Edit surgically,
-  keep scratch checks out of the repository, and commit tests only where the task or the neighbouring code keeps them.
+  keep scratch checks out of the repository, and add a test only for logic that is easy to get wrong.
 - A comment carries only what the code cannot say; never restate the code, narrate the change, or keep commented-out
   code.
 - Start FlClash on the host only as a safe mode build, and end only processes you started, by recorded pid; never kill
   by name. See Running the App Locally in [rules.md](.agents/rules.md).
-- Builds, packaging, app launches, native-library tests, full suites and coverage runs stay in remote CI. Locally run
-  format and syntax checks, `flutter analyze --no-fatal-infos`, and affected Dart, provider, widget and lint tests that
-  need no native libraries. Temporarily disable both native build hooks and restore `pubspec.yaml` afterwards; see
-  [local preflight](.agents/commands.md#local-preflight-without-go-or-rust). Use `flutter pub get` when needed.
+- Builds, packaging and tests that load a native library run in remote CI. The format check, the analyzer and every
+  other Dart test may run locally, the full suite included. Turn both native build hooks off for the tests and restore
+  `pubspec.yaml` afterwards; see [local preflight](.agents/commands.md#local-preflight-without-go-or-rust).
 - Use `flutter test`, not `dart test`. Run code generation after changing models, providers, or the database schema,
   and never edit generated files.
 - Desktop Core process convergence belongs to `lib/core/desktop/` and Android service intent arbitration to
   `ServiceState`; UI and providers request transitions, never own them. Keep start/stop/restart latest-intent-safe.
   See Lifecycle Rules in [rules.md](.agents/rules.md).
-- Commits follow Conventional Commits and land follow-ups as regular commits. Agent-assisted commits include a
-  `Co-authored-by` trailer naming the actual coding agent; human co-authors remain supported. See Commit Messages in
-  [rules.md](.agents/rules.md).
+- Commits follow Conventional Commits, and an agent-assisted commit ends with a `Co-authored-by` trailer naming the
+  coding agent. See Commit Messages in [rules.md](.agents/rules.md).
 - Never write machine-local identifiers into the repository: the home directory or user name, an absolute checkout
   path, the host name, or a personal email. Use `$HOME`, a repository-relative path, or a placeholder.
 - Round every corner with a superellipse from `prism_ui/lib/shape.dart`; `test/lint/superellipse_corners_test.dart`
@@ -57,9 +55,9 @@ Read these only when the task touches their area:
   Frame Budget in [rules.md](.agents/rules.md).
 - Follow `lint_options.yaml`: single quotes, trailing commas, `child:` last, no `print()`, const/final, declared return
   types.
-- Before reporting done, run `flutter analyze --no-fatal-infos` and the applicable local checks above. Report local
-  static analysis, local tests and remote CI results separately, naming skipped checks and their reasons. Scope checks
-  with [.agents/skills/test-scope/SKILL.md](.agents/skills/test-scope/SKILL.md); the local limits above take precedence.
+- Before reporting done, run `flutter analyze --no-fatal-infos` and the tests the change reaches, scoped with
+  [.agents/skills/test-scope/SKILL.md](.agents/skills/test-scope/SKILL.md). Report only what failed and what is still
+  unverified.
 
 ## Repo Skills
 
@@ -159,7 +157,7 @@ git checkout "$development_branch"
 
 Push the `release` branch first, then create and push the release tag without waiting for branch CI. The tag workflow
 runs the required checks and packaging before publishing release assets. If tagged CI fails, fix the cause on the
-development branch and prepare a new release version and tag; never move or reuse a pushed tag. Full tests run only in remote CI, never locally.
+development branch and prepare a new release version and tag; never move or reuse a pushed tag.
 
 For beta releases, keep `pubspec.yaml` on the numeric base version (`100.x.y+YYYYMMDDNN`) and put the prerelease suffix only in the tag (`v100.x.y-beta.N`), because native package formats do not share one prerelease syntax. In release notes, use the tag version for the `releases/download/v.../` path and the pubspec base version for artifact file names. Increment the `NN` build portion for every pushed beta attempt so Android `versionCode` keeps increasing. Never move or reuse a pushed tag.
 
@@ -209,12 +207,16 @@ snapshot with the same 16 reported locations. The provider-path test also
 remains identical to upstream. Temporary local copies with normalized paths
 pass these checks; preserve the CI tests and do not exempt unrelated failures.
 
-With `core.autocrlf` on, the core's Go sources check out with CRLF, and the five `proxy fields follow the option structs
-of the core` cases in `test/providers/custom_state_test.dart` fail. Run them in a scratch copy whose core comes from
-`git -c core.autocrlf=false -C core/mihomo archive HEAD`.
+With `core.autocrlf` on, the sources check out with CRLF, and `test/tool/{site_palette,site_shapes}_test.dart` and the
+five `proxy fields follow the option structs of the core` cases in `test/providers/custom_state_test.dart` fail. They
+pass in a clone made with `git -c core.autocrlf=false clone --recurse-submodules`.
 
-`test/common/{link_receiver,macos_update,window}_test.dart` and `test/tool/{site_palette,site_shapes}_test.dart` also
-fail on a Windows host, whatever the line endings. CI's Linux run decides them.
+`test/common/{link_receiver,macos_update,window}_test.dart` also fail on a Windows host, whatever the line endings. CI's
+Linux run decides them.
+
+Without Rust, a full local run also fails in the tests that load its library: `test/plugins/code_forge/`,
+`test/plugins/rust_api/tray_test.dart`, `test/pages/{editor,editor_load}_test.dart`,
+`test/views/{profile_preview,proxy_providers_view}_test.dart` and `test/widgets/uncovered_views_test.dart`.
 
 ### Consolidated fork history
 

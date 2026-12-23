@@ -6,8 +6,8 @@ command this file documents, so the logic stays in `tool/`; `make doctor` names 
 CI's `dart` job, `make core-check` and `make core-test` the Go wrapper checks CI runs, and `make run` starts the safe mode
 build, the only kind a shared host may run.
 
-[AGENTS.md](../AGENTS.md#highest-priority-rules) limits what an agent runs on the host: builds, packaging, native tests,
-full suites and coverage belong to remote CI, and their commands below say what CI does.
+[AGENTS.md](../AGENTS.md#highest-priority-rules) limits what an agent runs on the host: builds, packaging and native
+tests belong to remote CI, and their commands below say what CI does.
 
 ## Building
 
@@ -176,9 +176,7 @@ Tests use `package:test/test.dart` for pure Dart logic and `flutter_test` for pr
 
 ### Local preflight without Go or Rust
 
-For code changes, run the format check, static analysis and focused tests covering the affected behavior. Use the
-Flutter version pinned in `.github/workflows/build.yaml` when available, and report any SDK difference. From the
-repository root:
+Use the Flutter version pinned in `.github/workflows/build.yaml` when available. From the repository root:
 
 ```powershell
 flutter pub get
@@ -186,53 +184,39 @@ dart format --output=none --set-exit-if-changed lib test tool plugins
 flutter analyze --no-fatal-infos
 ```
 
-Run affected Dart, provider and widget tests, plus the applicable scans in `test/lint/` for UI changes. Static analysis
+Then run the tests the change reaches, or the whole suite, which takes about two minutes on 16 cores. Static analysis
 alone does not catch widget assertions, missing or ambiguous finders, taps outside the viewport, or missing async mock
 returns. Documentation-only changes need no Flutter tests.
 
 Root `flutter test` and `dart run` still invoke native build hooks even when the selected tests use only a mock Core.
 Temporarily set both `hooks.user_defines.setup.build_assets` and `hooks.user_defines.rust_api.build_assets` to `false`
 before either command, and restore the original `pubspec.yaml` in `finally`. This PowerShell example needs no Go or Rust
-installation; replace `$testPaths` with the tests relevant to the change:
+installation:
 
 ```powershell
-$testPaths = @(
-    'test/widgets/rule_lookup_test.dart'
-    'test/widgets/connections_view_test.dart'
-    'test/providers/geo_config_test.dart'
-)
+$testPaths = @('test/widgets', 'test/lint')   # @() runs the whole suite
 $pubspecPath = (Resolve-Path pubspec.yaml).Path
 $pubspecBytes = [IO.File]::ReadAllBytes($pubspecPath)
 try {
     $pubspecText = [Text.Encoding]::UTF8.GetString($pubspecBytes)
     $pubspecText = $pubspecText.Replace('build_assets: true', 'build_assets: false')
     [IO.File]::WriteAllText($pubspecPath, $pubspecText, [Text.UTF8Encoding]::new($false))
-    flutter test @testPaths --reporter expanded
-    if ($LASTEXITCODE -ne 0) { throw 'Focused Flutter tests failed.' }
+    dart run tool/test.dart @testPaths
+    if ($LASTEXITCODE -ne 0) { throw 'Flutter tests failed.' }
 } finally {
     [IO.File]::WriteAllBytes($pubspecPath, $pubspecBytes)
 }
 ```
 
-Select files explicitly: `test/plugins/code_forge/`, editor pages, profile/provider previews and
-`test/core/desktop/ipc_native_test.dart` need the Rust library. Some broader files, such as
-`test/widgets/uncovered_views_test.dart`, also initialize it; check for `initEditorNative`, `RustLib.init` and actual native
-API calls before including a test. Importing Rust API types alone does not mean the test loads the library. Native-library
-tests, full suites, coverage gates and application builds remain in remote CI; report their status separately from local
-checks. A focused local pass does not establish a CI pass.
+Without Rust, the tests that load its library fail and are left to CI; so do a few others on Windows. Compare a run with
+[the lists in AGENTS.md](../AGENTS.md#known-upstream-breakage-on-windows-checkouts). A new test needs the library when it
+calls `initEditorNative`, `RustLib.init` or a native API; importing Rust API types alone does not.
 
 Root analysis excludes `plugins/**`. For plugin Dart changes, run analysis from the affected package directory and select
 its tests explicitly; inspect that package's build hooks before running them. The root hook settings above do not apply
 when another package is the root. `tool/check_plugins.sh` is the full CI plugin gate.
 
-On Windows, compare path-related lint failures with the known host gaps in
-[AGENTS.md](../AGENTS.md#known-upstream-breakage-on-windows-checkouts). Report those failures separately without suppressing
-new failures. A test that fails only in a shared bundle also needs an isolated rerun; see the Shared Test Isolate section
-of `rules.md`.
-
 ### Suite commands
-
-These commands are references for selecting tests; inspect native dependencies before running a directory locally.
 
 ```bash
 flutter test test/models/
@@ -242,10 +226,9 @@ flutter test test/providers/
 flutter test test/common/
 flutter test test/database/
 flutter test test/widgets/
-flutter test test/setup_test.dart
 ```
 
-For the whole suite in CI, or a directory of more than a few files, use `tool/test.dart`:
+For the whole suite, or a directory of more than a few files, use `tool/test.dart`:
 
 ```bash
 dart run tool/test.dart                                  # all of test/
