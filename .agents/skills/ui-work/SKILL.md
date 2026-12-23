@@ -18,11 +18,11 @@ dialogs, and interaction behavior.
   press with `PressLook.ink`, a state layer plus, on Android, a sparkle drawn by `PressSparkles`, and a desktop hover is
   faint (Press in `.agents/surfaces.md`). Do not introduce a visual system for one screen or rewrite a layout the
   request does not need.
-- Widgets come from `package:flutter/widgets.dart` and components from `prism_ui`; no design library is imported. The
-  Generated Code section of `.agents/rules.md` has the rule.
-- `.agents/rules.md` is binding here: the lint set (`child:` last, `const`, final locals), the superellipse corner API,
-  and the widget-test facts under Testing Rules (`pumpAndSettle` never returns on `EditorView`, `dispose()` must not
-  await, auto-dispose providers need a container-level hold, platform decisions are passed in as parameters).
+- `.agents/ui-rules.md` is binding here: no design library (widgets come from `package:flutter/widgets.dart`, components
+  from `prism_ui`), the superellipse corner API, the bottom inset, tooltips, platform decisions passed in as parameters,
+  and a `dispose()` that never awaits. So is the lint set in `.agents/rules.md` (`child:` last, `const`, final locals).
+  A widget test also needs `.agents/testing.md`: `pumpAndSettle` never returns on `EditorView`, and auto-dispose
+  providers need a container-level hold.
 - A component that knows nothing of FlClash goes in the `prism_ui` package, the submodule `plugins/prism_ui`; what FlClash adds to it without reading app
   state (its glyphs, fonts, page illustrations) goes in `lib/ui/`; one built for an app feature goes in
   `lib/widgets/`. The UI Layer section of `.agents/architecture.md` draws the boundary and says how a `prism_ui`
@@ -35,7 +35,7 @@ dialogs, and interaction behavior.
   button, where they take `fill: 1`. The Icons section of `.agents/architecture.md` covers shape roles, the stroke, the
   fill animation, and when to fill.
 - Text sizes and weights come from `AppTextStyle` in `prism_ui/lib/typography.dart`, Apple's iOS Dynamic Type scale, never a
-  bare `fontSize`, or a `fontWeight`; the Typography section of `.agents/rules.md` has the
+  bare `fontSize`, or a `fontWeight`; the Typography section of `.agents/ui-rules.md` has the
   rule.
 - Modals dim what they cover and never blur it: sheets with the Material 3 scrim (`ColorScheme.modalScrim`, `scrim` at
   32%), alerts with `ColorScheme.alertScrim`, the lighter dim iOS 27 puts behind an alert. Every modal brings its own
@@ -100,7 +100,7 @@ reads as a pill at 24 and as a square at 400, so one radius everywhere is the wr
 - `AppCorner` holds the scale as `double`; `AppRadius` mirrors it as `BorderRadius` with `all`, `top`, and `vertical`
   builders; `AppShape` mirrors it as `RoundedSuperellipseBorder`, `full` included, plus `circle`, `input`, and the
   `all`/`top`/`vertical`/`of` builders. Use `AppShape.full` for pills, never `StadiumBorder`; the Corner Radius
-  section of `.agents/rules.md` explains why and lists the superellipse API per layer.
+  section of `.agents/ui-rules.md` explains why and lists the superellipse API per layer.
 - `AppCorner.fit(shortestSide)` snaps to the largest token at or under one third of the shortest side. Use it whenever
   the size comes from a `LayoutBuilder` or scales with text.
 - The components of `prism_ui` already take their shapes from the scale. Do not restate them at call sites, and leave
@@ -136,13 +136,13 @@ chip-sized `sm` and the near-pill `md` on a 40 tall row. Reach for this only onc
   touched view.
 - The scans in `test/lint/` fail on the common UI mistakes and run as part of `flutter test`: an `IconButton`
   whose icon is an icon needs a `tooltip`; a field that constructs its own controller, notifier, or focus node is released in
-  the same file; a public declaration nothing references is dead. `.agents/rules.md` explains each rule and its
-  allowlist.
+  the same file; a public declaration nothing references is dead. `.agents/ui-rules.md` and `.agents/rules.md` explain
+  each rule and its allowlist.
 
 ## Pitfalls
 
-- A list, row, or animation whose cost grows with the user's data follows UI Frame Budget in `.agents/rules.md`; use
-  the `ui-performance` skill to measure it.
+- A list, row, or animation whose cost grows with the user's data follows `.agents/frame-budget.md`; use the
+  `ui-performance` skill to measure it.
 - Do not mutate provider/domain state merely to smooth a transition. Keep presentation holds local and let real errors
   bypass them immediately.
 - Do not leave loading animations active when callbacks throw.

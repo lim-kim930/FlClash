@@ -5,8 +5,8 @@ description: Use when about to run `flutter test`, `dart run tool/test.dart`, `g
 
 # Test Scope
 
-Size every check to the change. The commands live in `.agents/commands.md` (Testing, Native Component Verification,
-Verify) and `make help`; this skill decides which of them a change runs and where.
+Size every check to the change. The commands live in `.agents/commands.md` (Testing, Native Component Verification) and
+`make help`; this skill decides which of them a change runs and where. CI in `.agents/release.md` lists what CI runs.
 
 `AGENTS.md` sets the limit: the host runs format and syntax checks, static analysis and Dart tests, with both build
 hooks off (Local preflight in `.agents/commands.md`). Builds and tests that load a native library run in CI.
@@ -30,8 +30,8 @@ hooks off (Local preflight in `.agents/commands.md`). Builds and tests that load
 | `.github/workflows/` | none locally; only a run proves it | CI |
 
 - Where a row names both, the host runs what stands before the semicolon.
-- Every branch push to `origin` runs all check jobs. A push that starts no run proves nothing; see Fork CI differences
-  in `AGENTS.md`.
+- Every branch push to `origin` runs all check jobs. A push that starts no run proves nothing; see CI in
+  `.agents/release.md`.
 - Say which part only CI or a device can still verify, and never report it as passed.
 
 ## Which Tests
@@ -51,7 +51,8 @@ The root package's Flutter and Dart tests, sized to the change.
 - Leave a test that only runs on another platform, such as a `cfg(target_os = "linux")` Rust test in
   `plugins/rust_api/rust` or a test that needs a display, to CI's job for that platform.
 - A host test never starts the real app or Core and never changes the host's network, proxy or system settings; see
-  Running the App Locally and the `@visibleForTesting` seams under Shared Test Isolate in `.agents/rules.md`.
+  Running the App Locally in `.agents/rules.md` and the `@visibleForTesting` seams under Mocks And Singletons in
+  `.agents/testing.md`.
 
 ## Reading a `tool/test.dart` Run
 
@@ -61,7 +62,7 @@ them alone, and that run decides the exit code; the bundle failures printed abov
 
 - `Every file above passes on its own` and exit 0: the run passed. Each listed file leans on, or is broken by, state
   another file left. If the change touched the file or the global it trips on, fix it as Shared Test Isolate in
-  `.agents/rules.md` says.
+  `.agents/testing.md` says.
 - The rerun fails: a real failure.
 - `The run still fails: other failures came from files that ran on their own, or from no file the report names`: a
   real failure whatever the rerun found. Files with a library-level annotation such as `@TestOn` always run alone.

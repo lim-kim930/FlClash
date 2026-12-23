@@ -12,7 +12,7 @@ build hooks, system proxy, tray, VPN, TUN, or platform-specific desktop/mobile b
 
 ## Read First
 
-- `.agents/rules.md`: Core API Safety and Lifecycle Rules are binding. They carry the mihomo-fork patch budget, the
+- `.agents/core-rules.md`: Core API Safety and Lifecycle Rules are binding. They carry the mihomo-fork patch budget, the
   JSON envelope and `core/message.go` queue rules, gomobile callback rules, `BootGuard`, tray, and SSID rules, and every
   lifecycle invariant (latest intent wins, desktop ownership through a `CoreProcessLease`, terminal `close()`,
   optimistic Android commands arbitrated by `ServiceState`, callbacks are not user intent, `goAsync()` finishes once).

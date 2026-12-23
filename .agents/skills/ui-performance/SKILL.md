@@ -7,8 +7,8 @@ description: Use when a FlClash page, sheet, list, menu, or transition drops fra
 
 ## Read First
 
-- `.agents/rules.md`: UI Frame Budget and UI Isolate Work are binding; they name the usual causes and the components
-  that fix each one.
+- `.agents/frame-budget.md` is binding; it names the usual causes and the components that fix each one, and says what
+  belongs in an isolate.
 - `.agents/architecture.md`: Rebuild Scopes, Page Arrival, Background Work, and Liquid Glass for glass costs.
 
 ## Workflow

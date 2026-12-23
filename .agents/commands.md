@@ -208,12 +208,40 @@ try {
 ```
 
 Without Rust, the tests that load its library fail and are left to CI; so do a few others on Windows. Compare a run with
-[the lists in AGENTS.md](../AGENTS.md#known-upstream-breakage-on-windows-checkouts). A new test needs the library when it
-calls `initEditorNative`, `RustLib.init` or a native API; importing Rust API types alone does not.
+[the known failures](#known-failures-on-windows). A new test needs the library when it calls `initEditorNative`,
+`RustLib.init` or a native API; importing Rust API types alone does not.
 
 Root analysis excludes `plugins/**`. For plugin Dart changes, run analysis from the affected package directory and select
 its tests explicitly; inspect that package's build hooks before running them. The root hook settings above do not apply
 when another package is the root. `tool/check_plugins.sh` is the full CI plugin gate.
+
+### Known failures on Windows
+
+At 0.9.5, these local checks fail on Windows because native paths use
+backslashes while their prefixes and allowlists use forward slashes:
+
+- `test/common/task_test.dart` asserts `startsWith('/profiles/providers/7/...')`
+  and `join()` yields backslashes.
+- `test/lint/disposable_field_test.dart`, `platform_layering_test.dart`,
+  `prism_list_test.dart`, `reorder_proxy_decorator_test.dart`,
+  `sheet_scroll_controller_test.dart`, `text_field_suggestions_test.dart` and
+  `typography_test.dart` miss their existing path exemptions.
+
+The seven lint failures reproduce against an unmodified upstream v0.9.5 source
+snapshot with the same 16 reported locations. The provider-path test also
+remains identical to upstream. Temporary local copies with normalized paths
+pass these checks; preserve the CI tests and do not exempt unrelated failures.
+
+With `core.autocrlf` on, the sources check out with CRLF, and the five `proxy fields follow the option structs of the
+core` cases in `test/providers/custom_state_test.dart` fail. They pass in a clone made with
+`git -c core.autocrlf=false clone --recurse-submodules`.
+
+`test/common/{link_receiver,macos_update,window}_test.dart` also fail on a Windows host, whatever the line endings. CI's
+Linux run decides them.
+
+Without Rust, a full local run also fails in the tests that load its library: `test/plugins/code_forge/`,
+`test/plugins/rust_api/tray_test.dart`, `test/pages/{editor,editor_load}_test.dart`,
+`test/views/{profile_preview,proxy_providers_view}_test.dart` and `test/widgets/uncovered_views_test.dart`.
 
 ### Suite commands
 
@@ -241,7 +269,7 @@ that dominates a full run. `tool/test.dart` imports the files into 32 generated 
 a third with `--coverage`. Files in one entrypoint share an
 isolate, so a test can see state a file before it left behind; the script runs every file that failed there again on
 its own, lets that run decide, and names the files that only failed together. See the Shared Test Isolate section of
-`rules.md` before fixing one.
+`testing.md` before fixing one.
 
 `plugins/setup/setup_hooks/` is a pure Dart package, checked with `dart analyze` and `dart test` from its own
 directory, which is also what CI runs; `tool/check_plugins.sh` does not descend into it. It must stay out of
@@ -341,103 +369,6 @@ test -f local.properties ||
 
 Always-on VPN entry, system VPN revoke, actual permission UI, and rapid device start/stop still require Android device or
 emulator validation; Kotlin compilation cannot prove those system callbacks.
-
-## Release
-
-Follow Release process in [AGENTS.md](../AGENTS.md#release-process). Pushing the tag starts
-`.github/workflows/build.yaml`:
-
-1. `version` takes `vX.Y.Z` or `vX.Y.Z-beta.N` and fails unless `X.Y.Z` is the version in the tagged `pubspec.yaml`.
-   The build number comes from that file as well, so raise it for every pushed tag: Android refuses an update with a
-   lower versionCode.
-2. `build` packages the enabled platforms once the check jobs have passed. The app's version name stays `X.Y.Z` for a
-   beta too, so the packager hands the build its tag as `RELEASE_TAG`, and the update check compares that tag.
-3. `upload` merges the per-platform manifests, writes the notes, runs `dart run tool/package.dart check dist` and
-   publishes. A tag with a `-` becomes a prerelease and never the latest release.
-
-`.github/scripts/generate_release_notes.sh` lists the commit subjects since the latest published release, grouped by
-type. It compares patches, so a commit that shipped before and was only rebased is not listed again. The job adds a
-table of the packaged files. The update dialog shows the bullets of that body.
-
-### Released Platforms
-
-`.github/release_matrix.json` lists every package the project can build, with its runner. A release builds the rows with
-`"enabled": true`. To release a platform again:
-
-1. Start `build` by hand on the branch. A push compiles only the Windows app; a run started by hand compiles the Linux
-   and macOS apps too, so breakage shows before a tag does.
-2. Set `enabled` to `true` in its row and update the download tables of both READMEs.
-
-Nothing else depends on the choice: the download table comes from the packaged files, `check` reads the same rows, and
-`test/tool/release_contract_test.dart` plans every row, enabled or not.
-
-The app checks the releases of `repository` in `lib/common/constant.dart`, and the update channel in the general
-settings picks what it offers. Stable asks for `releases/latest`.
-Prerelease reads the release list and takes the highest version among stable and prerelease releases,
-counting only releases whose checksum file is uploaded. Once the API's unauthenticated hourly quota is spent, it falls
-back to `releases.atom`, which is not counted but carries no notes and lists bare tags too, so a tag counts there only
-after a HEAD request finds its checksum file.
-
-### Release File Names
-
-The in-app updater finds its file by name: `selfUpdateAssetFor` in `lib/common/release_asset.dart` names the APK,
-Windows installer or macOS disk image it downloads and verifies against `FlClash-<version>-SHA256SUMS`.
-`dart run tool/package.dart check dist` fails when the merged release lacks one of an enabled platform or its checksum
-file misstates an installer; the upload job runs it before it publishes anything. Released apps keep looking up the names
-they shipped with. When the updater cannot find its file, it opens the release page and says to download the update there.
-
-## Verify
-
-Every branch push to `origin` runs the check jobs, and so does starting `build` by hand on a branch. When a push starts
-no run, see Fork CI differences in [AGENTS.md](../AGENTS.md#fork-ci-differences).
-The `dart` job performs these root-package checks in order:
-
-```bash
-bash tool/hooks/test.sh
-bash .github/scripts/generate_release_notes_test.sh
-flutter pub get
-dart format --output=none --set-exit-if-changed lib test tool plugins
-flutter analyze --no-fatal-infos
-dart run tool/test.dart -- --reporter expanded --coverage
-dart run tool/check_coverage.dart coverage/lcov.info 75
-```
-
-`tool/hooks/` holds the scripts the git hooks run, and `tool/hooks/test.sh` runs every `*_test.sh` beside them, so a
-new hook script needs only its test file next to it, not a workflow step.
-
-Run `flutter analyze --no-fatal-infos` before committing; CI runs the same command and fails on a warning or error.
-
-Release builds run only for `v*` tag pushes; pull requests trigger nothing.
-Root analysis excludes `plugins/**`, and root tests do not discover nested
-plugin packages, so parallel jobs validate the rest from their own package
-directories: `plugins` (local Flutter packages and the setup build tool), `go`
-(the Core wrapper and the core's `tunnel` package, plus a vet of the Android files), `android` (JVM unit tests
-for `:common`, `:service` and `:app`, with the Flutter compile tasks excluded
-and the gomobile AAR built for one ABI), `rust` (both crates), and a
-Windows runner for the helper's `windows-service` feature. On branch pushes a
-`desktop` job also compiles a debug build of the Windows app, and a run started
-by hand adds Linux and macOS; a tag skips it, since its release builds compile
-the same native code. A tag's release builds start once every check job has
-passed, and `upload` publishes once every build has.
-
-`bash tool/check_plugins.sh` is that plugin gate, and CI runs the same script.
-It discovers every `plugins/*/pubspec.yaml`, analyzes each package, and runs
-`flutter test` wherever a `*_test.dart` sits anywhere under its `test/`. Adding a
-plugin package needs no workflow edit.
-
-### CI Caches
-
-A run restores only cache entries saved on its own branch or tag, or on the default branch (`main`), and the
-repository holds 10 GB before evicting the least recently used entries. Every release is a new tag that no later run
-reads from, so `BRANCH_CACHE` turns caching off in tag runs, whose entries would evict what the development branch
-saved. Release builds therefore start cold; branch runs keep the caches.
-
-- setup-go keys its entry on the `cache-dependency-path` files alone and saves only on a miss, so jobs listing the
-  same files share one entry holding the build cache of whichever finished first. `desktop` and `android` each add
-  the file that drives their Core build to get an entry of their own.
-- setup-gradle writes only on the default branch unless told otherwise. `cache-read-only` in `android` lets `main` and
-  the `curate/*` development branches write; a branch it does not name starts Gradle cold every time. Its entries are
-  keyed by job, which is one more reason the release build gains nothing from caching.
 
 ## Worktree Tooling
 

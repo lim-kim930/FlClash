@@ -3,28 +3,47 @@
 This file is the entry point for AI coding agents working in this repository. Keep it small: each rule below is the
 one-line form, and its explanation lives in the linked `.agents/` file.
 
+FlClash is a proxy client on the mihomo core, built with Flutter for Android, Windows, macOS and Linux. This repository
+is a hard fork that stays on mihomo; see [Fork](#fork).
+
 ## Start Here
 
-Read these files before making changes:
+Read [.agents/rules.md](.agents/rules.md) before changing code. Read the others only when the task touches their area:
 
-- [.agents/project.md](.agents/project.md): project overview, versions, and build dependencies.
-- [.agents/commands.md](.agents/commands.md): build, development, code generation, and test commands.
-- [.agents/rules.md](.agents/rules.md): lint, testing, generated-code, and workflow rules.
+| Task | Read |
+| --- | --- |
+| Widgets, screens, icons, shapes, text styles | [ui-rules.md](.agents/ui-rules.md), skill `ui-work` |
+| Fills, borders, selection and status colors | [surfaces.md](.agents/surfaces.md) |
+| Motion, long lists, dropped frames, isolates | [frame-budget.md](.agents/frame-budget.md), skill `ui-performance` |
+| iOS-style surfaces and their motion | [ios-measurements.md](.agents/ios-measurements.md) |
+| UI text | skill `localization` |
+| Core, its processes, Android services, desktop IPC, Helper, tray, VPN | [core-rules.md](.agents/core-rules.md), skill `core-platform` |
+| A setting the Core or the Android VPN reads | [setting-changes.md](.agents/setting-changes.md) |
+| The format of stored settings, the database schema | [migrations.md](.agents/migrations.md) |
+| Writing a test | [testing.md](.agents/testing.md) |
+| Choosing which checks to run, reading a test run | skill `test-scope` |
+| Building, code generation, native checks, app icons | [commands.md](.agents/commands.md) |
+| A release, its platforms, the CI workflow | [release.md](.agents/release.md) |
+| `core/mihomo`, `plugins/prism_ui`, a fix from upstream | [fork.md](.agents/fork.md) |
+| A dependency | [dependencies.md](.agents/dependencies.md) |
+| The Flutter version | [dependencies.md](.agents/dependencies.md), [flutter-upgrade.md](.agents/flutter-upgrade.md) |
+| These documents, the skills, worktrees | [agent-config.md](.agents/agent-config.md) |
 
-Read these only when the task touches their area:
+[architecture.md](.agents/architecture.md) says how each subsystem works. It is about 200 KB, so list its headings with
+`grep -n '^#' .agents/architecture.md` and read only the sections the task needs.
 
-- [.agents/architecture.md](.agents/architecture.md): core integration, providers, database, managers, build system, and
-  local plugins.
-- [.agents/setting-changes.md](.agents/setting-changes.md): whether a changed setting is patched live, re-applies the
-  profile, or asks for an Android VPN restart.
-- [.agents/surfaces.md](.agents/surfaces.md): fill levels, selection and status colors, and the few borders that
-  remain, for any change to how a surface is colored.
-- [.agents/ios-measurements.md](.agents/ios-measurements.md): measured iOS values the iOS-style surfaces and motion
-  follow, and the deliberate deviations from them.
-- [.agents/agent-config.md](.agents/agent-config.md): where agent guidance belongs, the repo skills in
-  `.agents/skills/`, and worktree hygiene.
-- [.agents/flutter-upgrade.md](.agents/flutter-upgrade.md): SDK-pinned workarounds to recheck before changing the
-  Flutter version.
+The skills are in `.agents/skills/`; `.claude/skills/` symlinks expose them to Claude Code.
+
+## Everyday Commands
+
+```bash
+flutter pub get
+dart format --output=none --set-exit-if-changed lib test tool plugins
+flutter analyze --no-fatal-infos
+dart run tool/test.dart test/widgets test/lint   # these paths; the whole suite without any
+dart run build_runner build                      # after changing a model, a provider or the database schema
+flutter gen-l10n                                 # after changing arb/
+```
 
 ## Highest Priority Rules
 
@@ -36,7 +55,7 @@ Read these only when the task touches their area:
 - A comment carries only what the code cannot say; never restate the code, narrate the change, or keep commented-out
   code.
 - Start FlClash on the host only as a safe mode build, and end only processes you started, by recorded pid; never kill
-  by name. See Running the App Locally in [rules.md](.agents/rules.md).
+  by name. See Running the App Locally in [rules.md](.agents/rules.md#running-the-app-locally).
 - Builds, packaging and tests that load a native library run in remote CI. The format check, the analyzer and every
   other Dart test may run locally, the full suite included. Turn both native build hooks off for the tests and restore
   `pubspec.yaml` afterwards; see [local preflight](.agents/commands.md#local-preflight-without-go-or-rust).
@@ -44,176 +63,35 @@ Read these only when the task touches their area:
   and never edit generated files.
 - Desktop Core process convergence belongs to `lib/core/desktop/` and Android service intent arbitration to
   `ServiceState`; UI and providers request transitions, never own them. Keep start/stop/restart latest-intent-safe.
-  See Lifecycle Rules in [rules.md](.agents/rules.md).
+  See Lifecycle Rules in [core-rules.md](.agents/core-rules.md#lifecycle-rules).
 - Commits follow Conventional Commits, and an agent-assisted commit ends with a `Co-authored-by` trailer naming the
-  coding agent. See Commit Messages in [rules.md](.agents/rules.md).
+  coding agent. See Commit Messages in [rules.md](.agents/rules.md#commit-messages).
 - Never write machine-local identifiers into the repository: the home directory or user name, an absolute checkout
   path, the host name, or a personal email. Use `$HOME`, a repository-relative path, or a placeholder.
 - Round every corner with a superellipse from `prism_ui/lib/shape.dart`; `test/lint/superellipse_corners_test.dart`
-  enforces it. See Corner Radius in [rules.md](.agents/rules.md).
-- Anything that moves drops no frame while it moves and at most one as it starts (8 ms of UI work at 120 Hz). See UI
-  Frame Budget in [rules.md](.agents/rules.md).
+  enforces it. See Corner Radius in [ui-rules.md](.agents/ui-rules.md#corner-radius).
+- Anything that moves drops no frame while it moves and at most one as it starts (8 ms of UI work at 120 Hz). See
+  [frame-budget.md](.agents/frame-budget.md).
 - Follow `lint_options.yaml`: single quotes, trailing commas, `child:` last, no `print()`, const/final, declared return
   types.
 - Before reporting done, run `flutter analyze --no-fatal-infos` and the tests the change reaches, scoped with
   [.agents/skills/test-scope/SKILL.md](.agents/skills/test-scope/SKILL.md). Report only what failed and what is still
   unverified.
 
-## Repo Skills
+## Fork
 
-Use the skills in `.agents/skills/` when a task matches their descriptions; `.claude/skills/` symlinks expose them to
-Claude Code. They cover localization, UI work, UI performance, core/platform changes, and test scope.
-
-## Fork Workflow
-
-This is a hard fork of FlClash v0.9.5 (`deba70d8`), the last stable upstream release on the mihomo core. Upstream, now
-`concord-net/FlClash`, replaced the core with Concord, written in Rust, in v0.9.6. `AGENTS.md` and `.agents/` are
-maintained here: upstream's later copies describe Concord, so never sync them over.
+Upstream replaced the mihomo core with Concord, written in Rust, after v0.9.5. We stay on mihomo and maintain this
+repository, `core/mihomo` and `plugins/prism_ui` ourselves; [fork.md](.agents/fork.md) has the procedures.
 
 - The fork has no users beyond its maintainer: compatibility code and release polish count only for the maintainer's own
   devices.
+- Never merge upstream or rebase onto it. Take single fixes with `git cherry-pick -x`.
+- `AGENTS.md` and `.agents/` are maintained here. Upstream's later copies describe Concord, so never sync them over.
 - Call the core mihomo in names, paths and texts. Its former name stays only in the `clashmeta://` link scheme, which
   subscription sites link to.
-
-### Core fork maintenance
-
-`core/mihomo` is [lim-kim930/mihomo](https://github.com/lim-kim930/mihomo), our fork of
-[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo). Its branches are named after the mihomo release they sit on:
-`curate/v1.19.35` is that release plus 12 patches, eleven inherited from the Core of FlClash v0.9.5 and our
-`tunnel.MatchRoute`. The gitlink pins the exact Core commit; `.gitmodules` records the URL and branch.
-
-`core/rule_lookup.go` and the exit check in `core/route.go` call `tunnel.MatchRoute`. It reuses the live metadata
-preprocessing and rule matcher under the Core configuration lock, without dialing the destination. DNS resolution may
-still occur.
-
-To move to a newer mihomo release, rebase the patches onto its tag, never onto the tip of `Alpha`:
-
-```bash
-cd core/mihomo
-git fetch upstream --tags    # MetaCubeX/mihomo
-git switch -c curate/v1.19.Y curate/v1.19.X
-git rebase --onto v1.19.Y v1.19.X
-git push -u origin curate/v1.19.Y
-```
-
-- Push the Core branch before the parent commit that pins it, or CI cannot fetch the submodule.
-- Update the gitlink, the branch in `.gitmodules`, `core_version` in `build_config.yaml` and the Core link on the About
-  page in one parent commit.
-- A release brings new config keys, and `go mod tidy` in `core/` may be due. `test/models/` fails on a new DNS, NTP or
-  sniffer key and `test/providers/custom_state_test.dart` on a new proxy type. Nothing catches a new TUN key, a new
-  option of a proxy type or a gap in the config editor's completion (`lib/features/editor/clash_schema.dart`), so
-  compare the core's structs between the two releases for those.
-- Review changes to metadata preprocessing, rule matching and configuration locking for compatibility with
-  `MatchRoute`. Verify native routing lookup and platform builds in remote CI. Local Dart routing tests use a mock Core
-  with both native build hooks disabled.
-- Commit Core patches under our own identity, ported ones included (`git commit --amend --reset-author`), and record
-  their source in this repository.
-- Never rewrite or delete a pushed Core branch: release tags pin commits that only our fork holds. v100.0.8 to
-  v100.0.19 pin a Core repository that is deleted, so they can no longer be built from GitHub.
-- Older revisions, every tag up to v100.0.19 included, keep the Core under another path. With `submodule.recurse` on,
-  set `submodule.active` to `core/mihomo` and `plugins/prism_ui` instead of `.`, or checking one out fails halfway and
-  leaves the tree modified.
-
-### UI library fork
-
-`plugins/prism_ui` is [lim-kim930/prism_ui](https://github.com/lim-kim930/prism_ui), our fork of
-`chen08209/prism_ui`. As with the Core, push a commit there before the parent commit that pins it, and never rewrite a
-pushed branch.
-
-### Port from upstream, never rebase onto it
-
-Upstream's code after v0.9.5 is written against Concord, so rebasing onto `upstream/main` or merging it would bring the
-new core in. Take single fixes instead:
-
-```bash
-git fetch upstream --tags --no-recurse-submodules
-git cherry-pick -x <commit>
-```
-
-A fetch that recurses fails on submodule commits upstream's server does not offer. When a pick conflicts beyond a few
-hunks, rewrite the change by hand and name the upstream commit in the message.
-
-### Branch roles: development vs `release`
-
-- **`curate/v0.9.5`**: The development branch for features, fixes, and docs. **Never commit `pubspec.yaml` version bumps to it**. Historical `dev` and earlier `curate/v*` branches stay available.
-- **`release`**: Dedicated branch for publishing releases (both stable and beta releases). All `chore(release)` version bump commits and release tags live on `release`. **Never merge `release` back into the development branch**.
-
-### Release process
-
-To cut a new release (stable or beta):
-
-```bash
-development_branch="$(git branch --show-current)"
-git switch -C release "$development_branch"
-# Bump version in pubspec.yaml to 100.x.y+YYYYMMDDNN
-git commit -m "chore(release): 100.x.y" pubspec.yaml
-# Push only the release branch first; rebuilding it may require a leased force push.
-git push --force-with-lease origin release
-# Create and push the release tag immediately; the tag workflow runs checks and packaging.
-git tag v100.x.y
-git push origin v100.x.y
-git checkout "$development_branch"
-```
-
-Push the `release` branch first, then create and push the release tag without waiting for branch CI. The tag workflow
-runs the required checks and packaging before publishing release assets. If tagged CI fails, fix the cause on the
-development branch and prepare a new release version and tag; never move or reuse a pushed tag.
-
-For beta releases, keep `pubspec.yaml` on the numeric base version (`100.x.y+YYYYMMDDNN`) and put the prerelease suffix only in the tag (`v100.x.y-beta.N`), because native package formats do not share one prerelease syntax. In release notes, use the tag version for the `releases/download/v.../` path and the pubspec base version for artifact file names. Increment the `NN` build portion for every pushed beta attempt so Android `versionCode` keeps increasing. Never move or reuse a pushed tag.
-
-### Fork CI differences
-
-The fork's `.github/workflows/build.yaml` publishes to GitHub Releases alone; upstream's Telegram, Homebrew and F-Droid
-steps and its changelog check are gone. A release holds the platforms `.github/release_matrix.json` enables, currently
-Android arm64 and Windows x64. Release notes come from `.github/scripts/generate_release_notes.sh`, grouped from commit
-subjects and bounded by patch identity after rebases; CI runs its suite.
-
-CI runs `dart format --set-exit-if-changed`, `flutter analyze`, the tests and the 75% coverage floor. The format and
-conventional-commit hooks run locally once `pre-commit install` has been done.
-
-GitHub can stop running a fork's workflows over Actions usage. The Actions page then says so, a push starts no run, and
-a maintainer has to switch them on again there. Pushes made meanwhile are not replayed, so start `build` by hand on the
-branch afterwards. A commit without a run of its own is unverified; report it that way.
-
-### rerere is enabled — auto-resolved conflicts are not pre-approved
-
-`rerere.enabled` is set on this repository, so git silently replays past
-conflict resolutions. It applies them without prompting, and a wrong resolution
-gets memorized the moment it is staged. Before every `git rebase --continue` or
-`git cherry-pick --continue`, inspect what it filled in:
-
-```bash
-git rerere diff      # what rerere applied this time
-git diff --cached    # the staged result
-```
-
-Never stage a rerere-filled file unread. Use `git rerere forget <path>` to drop
-a bad recorded resolution.
-
-### Known upstream breakage on Windows checkouts
-
-At 0.9.5, these local checks fail on Windows because native paths use
-backslashes while their prefixes and allowlists use forward slashes:
-
-- `test/common/task_test.dart` asserts `startsWith('/profiles/providers/7/...')`
-  and `join()` yields backslashes.
-- `test/lint/disposable_field_test.dart`, `platform_layering_test.dart`,
-  `prism_list_test.dart`, `reorder_proxy_decorator_test.dart`,
-  `sheet_scroll_controller_test.dart`, `text_field_suggestions_test.dart` and
-  `typography_test.dart` miss their existing path exemptions.
-
-The seven lint failures reproduce against an unmodified upstream v0.9.5 source
-snapshot with the same 16 reported locations. The provider-path test also
-remains identical to upstream. Temporary local copies with normalized paths
-pass these checks; preserve the CI tests and do not exempt unrelated failures.
-
-With `core.autocrlf` on, the sources check out with CRLF, and the five `proxy fields follow the option structs of the
-core` cases in `test/providers/custom_state_test.dart` fail. They pass in a clone made with
-`git -c core.autocrlf=false clone --recurse-submodules`.
-
-`test/common/{link_receiver,macos_update,window}_test.dart` also fail on a Windows host, whatever the line endings. CI's
-Linux run decides them.
-
-Without Rust, a full local run also fails in the tests that load its library: `test/plugins/code_forge/`,
-`test/plugins/rust_api/tray_test.dart`, `test/pages/{editor,editor_load}_test.dart`,
-`test/views/{profile_preview,proxy_providers_view}_test.dart` and `test/widgets/uncovered_views_test.dart`.
+- Patch `core/mihomo` only for a feature that has nowhere else to live. Push a submodule commit before the parent commit
+  that pins it, and never rewrite or delete a pushed branch of a submodule.
+- Git replays recorded conflict resolutions (`rerere`). Read `git rerere diff` and `git diff --cached` before continuing
+  a rebase or a cherry-pick.
+- Develop on `main`. Version bumps and release tags live only on `release`, which is never merged back, and a pushed tag
+  is never moved or reused; see [release.md](.agents/release.md).

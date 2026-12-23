@@ -390,7 +390,7 @@ and types `profile.outbounds` lists; a script extension still needs the whole co
 Go event delivery is intentionally non-blocking:
 
 - Loaded-provider, geo-update, and route-changed events use a state queue that never evicts; the rules for it are under
-  Core API Safety in `.agents/rules.md`. Every other event except the bulk kinds, delay included, uses a 256-entry
+  Core API Safety in `.agents/core-rules.md`. Every other event except the bulk kinds, delay included, uses a 256-entry
   priority queue. Desktop process crashes are generated locally by `CoreService` from lifecycle failures rather than
   sent through the Go queue.
 - High-volume log, request/connection, and DNS query events use a separate 256-entry bulk queue, so bulk floods cannot
@@ -447,7 +447,7 @@ phases; an in-app Core only ever shows having stopped:
 
 Proxy delay testing follows the same failure-safe UI rule. `ProxiesAction._runDelayTests` marks its keys in
 `pendingDelayTestsProvider` and releases them in `finally`, and a test the Core does not answer leaves the last
-measurement in place; the delay-test bullets under Core API Safety in `.agents/rules.md` give the reasons. A key stays
+measurement in place; the delay-test bullets under Core API Safety in `.agents/core-rules.md` give the reasons. A key stays
 `queued` until the `TaskPool` actually runs it, so node cards animate a loader for at most `maxConcurrentDelayTests`
 nodes and show a static glyph for the rest; a loader on every queued node made fast scrolling drop frames. A group's delay
 test button, the tab page's action and the list page's group header alike, spins while `delayTestingGroupsProvider`
@@ -1481,8 +1481,8 @@ on/off signal.
 ## Database
 
 The app uses Drift/SQLite in `lib/database/`. `schemaVersion` in `lib/database/database.dart` is the migration
-counter; a schema change bumps it and goes into the one step the coming release takes, as the Migrations section of
-`.agents/rules.md` describes.
+counter; a schema change bumps it and goes into the one step the coming release takes, as `.agents/migrations.md`
+describes.
 
 Tables:
 
@@ -1794,7 +1794,7 @@ and step without building, for any platform.
   Windows and absent elsewhere.
 - Each run writes `dist/manifest.json` and `FlClash-<version>-SHA256SUMS`. The release job merges the per-platform
   runs with `dart run tool/package.dart merge` and checks the result with `check` (Release File Names in
-  `commands.md`); the download table in its notes lists the merged manifest.
+  `release.md`); the download table in its notes lists the merged manifest.
 - Kept from the fork's patches: package trees normalized to 0755/0644 before `dpkg-deb`, `rpmbuild` and
   `appimagetool` (see Linux Helper below); `dpkg-deb -Zxz`, because the dpkg of UOS and other Debian derivatives
   cannot unpack Ubuntu's default zstd; `StartupWMClass` in every desktop entry; an `AppRun` that passes its arguments

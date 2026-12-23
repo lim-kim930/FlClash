@@ -6,13 +6,14 @@ Use the smallest durable surface that matches the job.
 
 - `AGENTS.md`: repository entry point. Keep it small and reserve it for always-on rules, routing, and high-priority expectations.
 - No `CLAUDE.md`: Claude Code v2.1.277+ loads `AGENTS.md` at startup only while no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` sits in the working directory or above it, so adding one silently replaces `AGENTS.md` for Claude. Sessions that cannot load `AGENTS.md` directly (third-party providers, telemetry disabled) need an uncommitted `CLAUDE.local.md` containing `@AGENTS.md`. The one nested `CLAUDE.md`, in `plugins/rust_api/`, imports the root `AGENTS.md` for the same reason.
-- `.agents/*.md`: human- and agent-readable reference docs linked from `AGENTS.md`. Use these for detailed project context, commands, architecture, and conventions.
+- `.agents/rules.md`: what every code change follows, and the only other file read before each one. Keep it to that.
+- `.agents/*.md`: one reference document per area, read when a task touches the area. Start Here in `AGENTS.md` lists them by task.
 - `.agents/skills/*/SKILL.md`: repo skills shared by Codex and Claude Code. Use these for repeatable workflows that should be discoverable by name and description; `.claude/skills/` holds one symlink per skill so Claude Code finds the same files.
 
 ## Placement Rules
 
 - Put stable team conventions in `AGENTS.md` only when every task must see them without opening another file.
-- Put detailed explanations in `.agents/*.md` and link them from `AGENTS.md`.
+- Put detailed explanations in the `.agents/*.md` file of their area, and give a new file a row in Start Here.
 - Put reusable task workflows in `.agents/skills/<skill-name>/SKILL.md`.
 - Put mechanical enforcement in linters, tests, or hooks; do not rely on prose when tooling can enforce the rule.
 - Restate the one-line form of a rule in every context that must obey it, and keep its explanation in one `.agents/*.md` file that the others link to. Prefer a runnable check to either: a gate an agent trips before reporting done outperforms a paragraph asking it to have been careful.

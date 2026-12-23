@@ -1,6 +1,4 @@
-# Project Context
-
-FlClash is a multi-platform proxy client based on mihomo, built with Flutter. It supports Android, Windows, macOS, and Linux, drawing its own components in the `prism_ui` package: a color system of its own with Apple's Human Interface interaction conventions. This repository is a hard fork that keeps mihomo; see Fork Workflow in [AGENTS.md](../AGENTS.md#fork-workflow).
+# SDK And Dependencies
 
 ## Version Notes
 
@@ -25,7 +23,7 @@ FlClash is a multi-platform proxy client based on mihomo, built with Flutter. It
 ## Forked Dependencies
 
 No `pubspec.yaml` dependency comes from a fork. The two forks the app is built from are our own submodules,
-`core/mihomo` and `plugins/prism_ui`; see Fork Workflow in [AGENTS.md](../AGENTS.md#fork-workflow).
+`core/mihomo` and `plugins/prism_ui`; see [fork.md](fork.md).
 
 FlClash's author had forked the packages below and replaced each fork with code in this repository, which is ours to
 maintain now. When a dependency has to be forked again, record here what the fork changes and what has to be true
