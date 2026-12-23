@@ -45,7 +45,9 @@ git push -u origin curate/v1.19.Y
 ## UI Library Fork
 
 `plugins/prism_ui` is [lim-kim930/prism_ui](https://github.com/lim-kim930/prism_ui), our fork of
-`chen08209/prism_ui`. As with the Core, push a commit there before the parent commit that pins it, and never rewrite a
+`chen08209/prism_ui`. Our commits go on its branch `curate/v0.1.3`, which starts at the commit FlClash v0.9.5 pinned.
+Its `main` is the original's and runs ahead of what this app is written against, so never move the pin there without
+adapting the app. As with the Core, push a commit there before the parent commit that pins it, and never rewrite a
 pushed branch.
 
 ## Upstream Fixes

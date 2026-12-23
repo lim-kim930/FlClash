@@ -5,4 +5,4 @@
 [submodule "plugins/prism_ui"]
 	path = plugins/prism_ui
 	url = git@github.com:lim-kim930/prism_ui.git
-	branch = main
+	branch = curate/v0.1.3
