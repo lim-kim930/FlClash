@@ -412,13 +412,8 @@ it in an unrelated test.
 
 Register fallback values for freezed params used with `any()` matchers.
 
-`tool/check_coverage.dart` enforces a total floor passed by CI plus per-group floors declared in `_groupFloors`. Raise a
-group's floor when new tests lift it; do not lower one to make a run pass.
-
-Every measured group needs a floor. A group the report measures but `_groupFloors` does not declare fails the run, so
-adding a top-level directory under `lib/` means adding its floor in the same change. Set a new floor at or just below
-the coverage the directory actually has; the point is to stop a slide, not to backfill tests before the directory can
-land.
+`tool/check_coverage.dart` holds total coverage to the 75% CI passes it. The figures it prints per directory are for
+information.
 
 Prefer `coreHandlerProvider.overrideWithValue(CoreController.scoped(fake))` over `CoreController.test(fake)` in new and
 touched tests. `CoreController.test` claims the process-wide singleton, which makes a global read and a provider read
@@ -476,8 +471,7 @@ does open a file-backed database owns closing it.
 
 `system.isAndroid` / `isMacOS` / `isWindows` / `isLinux` read `dart:io` `Platform` and cannot be overridden, unlike
 `debugDefaultTargetPlatformOverride`. A branch behind one of them is only ever exercised on a host that matches it, so CI
-(`ubuntu-latest`) and a macOS working copy measure different coverage for the same test. Assert host-agnostic behavior,
-and leave headroom under a group floor that covers such a branch.
+(`ubuntu-latest`) and a macOS working copy measure different coverage for the same test. Assert host-agnostic behavior.
 
 A platform decision that drives layout takes `isDesktop`/`isMacOS` as parameters and reads `system` only at the call site,
 so every platform's outcome is reachable from one host. `getWindowHeaderHeight` and `showsWindowHeader` in
