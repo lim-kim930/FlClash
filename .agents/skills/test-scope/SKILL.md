@@ -27,7 +27,7 @@ no native library, with both build hooks off (Local preflight in `.agents/comman
 | `tool/package.dart` and packaging config | `test/tool/`, a `DRY=1` package target; a real package | host; CI on a tag |
 | `tool/hooks/` | `make hooks-test` | host |
 | `site/` | `test/tool/site_palette_test.dart`, `test/tool/site_shapes_test.dart` | host |
-| `.github/scripts/`, `.github/ISSUE_TEMPLATE/` | the `*_test.sh` beside a script, `node --test .github/scripts/` | host |
+| `.github/scripts/` | the `*_test.sh` beside a script | host |
 | `.github/workflows/` | none locally; only a run proves it | CI |
 
 - Where a row names both, the host runs what stands before the semicolon.
