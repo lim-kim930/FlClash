@@ -9,10 +9,8 @@ SHELL := /bin/bash
 ##> APP_ENV=name   package: dev, pre (default) or stable
 ##> TAG=vX.Y.Z     package: release tag to name the build after
 ##> DEVICE=id      run: flutter device to run on
-##> KIND=name      release-plan: pre (default) or stable
 
 CARGO := env -u all_proxy -u ALL_PROXY CARGO_INCREMENTAL=0 cargo
-KIND ?= pre
 
 PACKAGE := dart tool/package.dart
 PACKAGE_FLAGS = $(if $(ARCH),--arch $(ARCH)) $(if $(FORM),--targets $(FORM)) \
@@ -21,10 +19,10 @@ PACKAGE_FLAGS = $(if $(ARCH),--arch $(ARCH)) $(if $(FORM),--targets $(FORM)) \
 .PHONY: help setup submodules pub-get doctor hooks worktrees \
 	gen gen-watch l10n status-icons frb site \
 	fmt fmt-check analyze test coverage lint hooks-test plugins-check setup-hooks-test \
-	rust-check changelog-verify check \
+	rust-check check \
 	core-check core-test \
 	package package-android package-windows package-macos package-linux package-dry manifest \
-	run release-plan clean clean-core
+	run clean clean-core
 
 help: ## List every target and variable
 	@awk 'BEGIN { FS = ":.*## " } \
@@ -108,9 +106,6 @@ rust-check: ## Format check and test the Helper and rust_api crates, as CI does
 	$(CARGO) test --manifest-path services/helper/Cargo.toml
 	$(CARGO) test --manifest-path plugins/rust_api/rust/Cargo.toml
 
-changelog-verify: ## Check changelog.json and CHANGELOG.md against the commits
-	dart run tool/changelog.dart verify
-
 check: hooks-test pub-get fmt-check analyze coverage ## Run CI's dart job: hooks, format, analyze, tests with coverage
 
 ##@ Go core
@@ -154,11 +149,6 @@ manifest: ## Print dist/manifest.json
 run: ## Run a safe mode debug build, the only kind allowed on a shared host; DEVICE=, ARGS=
 	flutter run $(if $(wildcard env.json),--dart-define-from-file=env.json) --dart-define=SAFE_MODE=true \
 		$(if $(DEVICE),-d $(DEVICE)) $(ARGS)
-
-##@ Release
-
-release-plan: ## Print the next release tag and its notes without changing anything; KIND=pre|stable
-	bash tool/release.sh $(KIND) --dry-run
 
 ##@ Clean
 

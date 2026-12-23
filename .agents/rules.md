@@ -602,15 +602,11 @@ that introduced what it amends.
 - Asking for a fixup means creating the `fixup!` commit only. Do not run `git rebase --autosquash`, amend, or otherwise
   fold it into its target unless the user asks for the squash.
 
-### Release Notes And Changelog Trailers
+### Release Notes
 
 `.github/scripts/generate_release_notes.sh` builds our release notes from commit subjects alone, so write the subject
-for someone reading the notes.
-
-Changelog trailers belong to upstream's `tool/changelog.dart`, whose output the fork does not maintain. Our notes take
-nothing from `Changelog:` or `Changelog-Type:`: leave them out, and ignore the hook's note about a missing one. The hook
-still rejects `Changelog-<locale>:`, `Breaking-<locale>:` and an unknown `Changelog-Type:`, and a subject with `!` needs
-a `BREAKING CHANGE:` footer that says what breaks.
+for someone reading the notes. The hook wants a `BREAKING CHANGE:` footer that says what breaks under a subject with
+`!`.
 
 ## Migrations
 

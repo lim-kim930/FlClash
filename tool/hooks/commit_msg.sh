@@ -4,11 +4,8 @@ set -euo pipefail
 
 message_file="${1:?commit message file is required}"
 
-# The subject and the body have to be cut from the same text, or they overlap:
-# `git commit --cleanup=verbatim` and hook-written templates both leave blank
-# lines above the subject, and a body taken as "everything from line two" then
-# contains the subject itself — enough for the trailer checks below to read the
-# subject as a footer.
+# `git commit --cleanup=verbatim` and hook-written templates leave blank lines
+# above the subject.
 cleaned="$(grep -v '^#' "$message_file" | sed '/[^[:space:]]/,$!d' || true)"
 
 subject="$(head -n 1 <<<"$cleaned")"
@@ -65,33 +62,7 @@ if [[ "$description" =~ \.$ ]]; then
   exit 1
 fi
 
-# Changelog trailers. `tool/changelog.dart` reads these to build the user facing
-# changelog; the subject is only a fallback.
 body="$(tail -n +2 <<<"$cleaned")"
-groups='breaking|feat|fix|perf|revert'
-
-while IFS= read -r line; do
-  if [[ "$line" =~ ^Changelog-([A-Za-z0-9-]+): ]]; then
-    key="${BASH_REMATCH[1]}"
-    if [[ "$key" != 'Type' ]]; then
-      echo "Unknown changelog trailer: Changelog-$key" >&2
-      echo "The changelog is English only; Changelog-Type is the only" >&2
-      echo "suffixed trailer. Do not add translations to commit messages." >&2
-      exit 1
-    fi
-    value="${line#*: }"
-    if [[ ! "$value" =~ ^($groups)$ ]]; then
-      echo "Unknown Changelog-Type: $value" >&2
-      echo "Expected one of: ${groups//|/, }" >&2
-      exit 1
-    fi
-  fi
-  if [[ "$line" =~ ^Breaking-([A-Za-z0-9-]+): ]]; then
-    echo "Unknown breaking trailer: Breaking-${BASH_REMATCH[1]}" >&2
-    echo "The changelog is English only; use BREAKING CHANGE: alone." >&2
-    exit 1
-  fi
-done <<<"$body"
 
 if [[ "$subject" =~ ^($types)(\([a-z0-9,./_-]+\))?!: ]] &&
   ! grep -qE '^BREAKING[ -]CHANGE:' <<<"$body"; then
@@ -103,14 +74,4 @@ A breaking commit needs a BREAKING CHANGE footer describing what breaks:
   BREAKING CHANGE: Archives from 0.8.95 and earlier need re-import
 EOF
   exit 1
-fi
-
-type="${subject%%[(:!]*}"
-
-if [[ "$type" =~ ^(feat|fix|perf)$ ]] && ! grep -qE '^Changelog:' <<<"$body"; then
-  cat >&2 <<EOF
-Note: no "Changelog:" trailer, so the changelog will reuse this subject.
-
-  Changelog: $description
-EOF
 fi

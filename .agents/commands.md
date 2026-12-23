@@ -380,11 +380,6 @@ Follow Release process in [AGENTS.md](../AGENTS.md#release-process). Pushing the
 type. It compares patches, so a commit that shipped before and was only rebased is not listed again.
 `.github/scripts/render_release_template.sh` adds the download links. The update dialog shows the bullets of that body.
 
-Upstream's release tools are still in the tree, but nothing here uses them: `tool/release.sh`, `tool/bump_version.sh`,
-`tool/publish.dart`, `tool/changelog.dart` with `CHANGELOG.md` and `changelog.json`, and the `release-plan` and
-`changelog-verify` targets of `make`. They cut `-pre.N` tags, which `version` rejects, want an entry for every stable
-tag in changelog files that end at v0.9.5 here, and announce to and prune upstream's releases.
-
 The app checks the releases of `repository` in `lib/common/constant.dart`, and the update channel in the general
 settings picks what it offers. Stable asks for `releases/latest`.
 Prerelease reads the release list and takes the highest version among stable and prerelease releases,

@@ -161,26 +161,17 @@ Push the `release` branch first, then create and push the release tag without wa
 runs the required checks and packaging before publishing release assets. If tagged CI fails, fix the cause on the
 development branch and prepare a new release version and tag; never move or reuse a pushed tag. Full tests run only in remote CI, never locally.
 
-Never run `tool/release.sh` or `tool/publish.dart` here. They are upstream's: they cut `-pre.N` tags, which our workflow
-rejects, and announce to and prune upstream's releases.
-
 For beta releases, keep `pubspec.yaml` on the numeric base version (`100.x.y+YYYYMMDDNN`) and put the prerelease suffix only in the tag (`v100.x.y-beta.N`), because native package formats do not share one prerelease syntax. In release notes, use the tag version for the `releases/download/v.../` path and the pubspec base version for artifact file names. Increment the `NN` build portion for every pushed beta attempt so Android `versionCode` keeps increasing. Never move or reuse a pushed tag.
 
 ### Fork CI differences
 
-The fork's `.github/workflows/build.yaml` drops upstream's Telegram, Homebrew
-and F-Droid publishing and the `Verify changelog` step. Upstream runs
-`dart run tool/changelog.dart verify` on every tag push, and it fails for any
-reachable `v100.x.y` tag that has no entry in `changelog.json`, which the fork
-does not maintain; its tag pattern also only knows `-pre.N`, never `-beta.N`.
-Release notes come from `.github/scripts/generate_release_notes.sh`, grouped from commit subjects and bounded by patch
-identity after rebases. `.github/scripts/render_release_template.sh` separates the release tag from numeric package
-versions. Both scripts have suites explicitly invoked by CI. The upstream changelog trailer renderer is not used for
-fork release notes.
-Upstream's remaining gates still apply: CI runs
-`dart format --set-exit-if-changed`, `flutter analyze` and the 75% coverage
-floor, and the format and conventional-commit hooks run locally once
-`pre-commit install` has been done.
+The fork's `.github/workflows/build.yaml` publishes to GitHub Releases alone; upstream's Telegram, Homebrew and F-Droid
+steps and its changelog check are gone. Release notes come from `.github/scripts/generate_release_notes.sh`, grouped
+from commit subjects and bounded by patch identity after rebases. `.github/scripts/render_release_template.sh` separates
+the release tag from numeric package versions. Both scripts have suites explicitly invoked by CI.
+
+CI runs `dart format --set-exit-if-changed`, `flutter analyze`, the tests and the 75% coverage floor. The format and
+conventional-commit hooks run locally once `pre-commit install` has been done.
 
 GitHub can stop running a fork's workflows over Actions usage. The Actions page then says so, a push starts no run, and
 a maintainer has to switch them on again there. Pushes made meanwhile are not replayed, so start `build` by hand on the

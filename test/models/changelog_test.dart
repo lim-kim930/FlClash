@@ -43,7 +43,7 @@ Changelog decode(String source) =>
 
 void main() {
   group('Changelog.fromJson', () {
-    test('decodes the payload written by tool/changelog.dart', () {
+    test('decodes the payload of a release body', () {
       final changelog = decode(_payload);
 
       expect(changelog.isSupported, isTrue);
