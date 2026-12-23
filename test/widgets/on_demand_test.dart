@@ -12,7 +12,6 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,7 +68,6 @@ void main() {
     bool isMacOS = false,
     bool isWindows = false,
     bool isStart = false,
-    Locale? locale,
     Size size = const Size(1400, 1000),
   }) async {
     tester.view.physicalSize = size;
@@ -96,7 +94,6 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
-          locale: locale,
           child: OnDemandView(
             isAndroid: isAndroid,
             isMacOS: isMacOS,
@@ -345,7 +342,7 @@ void main() {
   testWidgets('the authorize action trails its row, the reason the group', (
     tester,
   ) async {
-    await pumpView(tester, isMacOS: true, locale: const Locale('ru'));
+    await pumpView(tester, isMacOS: true);
 
     final appLocalizations = AppLocalizations.of(
       tester.element(find.byType(OnDemandView)),

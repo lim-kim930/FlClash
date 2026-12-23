@@ -1253,12 +1253,7 @@ void main() {
           _item(name, ServiceProbeStatus.unsupportedRegion, delay: 1234),
       ],
     );
-    for (final locale in [
-      const Locale('en'),
-      const Locale('zh', 'CN'),
-      const Locale('ja'),
-      const Locale('ru'),
-    ]) {
+    for (final locale in [const Locale('en'), const Locale('zh', 'CN')]) {
       for (final (width, density) in [
         (288.0, DashboardDensity.mobile),
         (552.0, DashboardDensity.mobile),

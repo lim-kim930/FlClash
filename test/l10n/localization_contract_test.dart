@@ -32,8 +32,8 @@ void main() {
       jsonEncode({'kept': 'Kept', 'dropped': 'Only in English'}),
     );
     File(
-      '${arb.path}/intl_es.arb',
-    ).writeAsStringSync(jsonEncode({'kept': 'Conservado'}));
+      '${arb.path}/intl_zh.arb',
+    ).writeAsStringSync(jsonEncode({'kept': '保留'}));
 
     final result = Process.runSync(
       _flutter(),
@@ -43,11 +43,11 @@ void main() {
     );
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
 
-    final spanish = File(
-      '${project.path}/lib/l10n/l10n_es.dart',
+    final chinese = File(
+      '${project.path}/lib/l10n/l10n_zh.dart',
     ).readAsStringSync();
-    expect(spanish, contains("String get kept => 'Conservado';"));
-    expect(spanish, contains("String get dropped => 'Only in English';"));
+    expect(chinese, contains("String get kept => '保留';"));
+    expect(chinese, contains("String get dropped => 'Only in English';"));
   });
 
   test('an unsupported locale reads English', () {
@@ -59,11 +59,7 @@ void main() {
 
   testWidgets('currentAppLocalizations follows the locale the app switches '
       'to', (tester) async {
-    for (final locale in const [
-      Locale('zh', 'CN'),
-      Locale('ja'),
-      Locale('en'),
-    ]) {
+    for (final locale in const [Locale('zh', 'CN'), Locale('en')]) {
       await tester.pumpWidget(
         TestApp(locale: locale, child: const SizedBox.shrink()),
       );
