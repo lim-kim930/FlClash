@@ -28,7 +28,7 @@ required dart 'tool/ scripts'
 required go 'the build hook compiles the Go core, even for flutter test'
 required cargo 'the build hook compiles the Helper and rust_api'
 
-for module in core/Clash.Meta plugins/prism_ui; do
+for module in core/mihomo plugins/prism_ui; do
   if [ -n "$(ls -A "$root/$module" 2>/dev/null)" ]; then
     ok "submodule $module"
   else

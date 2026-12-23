@@ -933,7 +933,7 @@ void main() {
   });
 
   test('customProxyTypes lists every type the core parses', () {
-    final source = File('core/Clash.Meta/adapter/parser.go').readAsStringSync();
+    final source = File('core/mihomo/adapter/parser.go').readAsStringSync();
     expect(customProxyTypes, [
       for (final match in RegExp(
         r'^\tcase "([^"]+)":',
@@ -944,7 +944,7 @@ void main() {
   });
 
   group('proxy fields follow the option structs of the core', () {
-    const root = 'core/Clash.Meta/adapter';
+    const root = 'core/mihomo/adapter';
     final structs = {
       for (final file in Directory(
         '$root/outbound',
@@ -1139,7 +1139,7 @@ void main() {
           'transport',
         ])
           for (final file in Directory(
-            'core/Clash.Meta/$directory',
+            'core/mihomo/$directory',
           ).listSync(recursive: true).whereType<File>())
             if (file.path.endsWith('.go') && !file.path.endsWith('_test.go'))
               file.readAsStringSync().toLowerCase(),

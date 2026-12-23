@@ -75,9 +75,9 @@ maintained here: upstream's later copies describe Concord, so never sync them ov
 
 ### Core fork maintenance
 
-`core/Clash.Meta` is [lim-kim930/mihomo](https://github.com/lim-kim930/mihomo), our fork of
+`core/mihomo` is [lim-kim930/mihomo](https://github.com/lim-kim930/mihomo), our fork of
 [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo). Its branches are named after the mihomo release they sit on:
-`curate/v1.19.35` is that release plus 12 patches, eleven inherited from `chen08209/Clash.Meta` and our
+`curate/v1.19.35` is that release plus 12 patches, eleven inherited from the Core of FlClash v0.9.5 and our
 `tunnel.MatchRoute`. The gitlink pins the exact Core commit; `.gitmodules` records the URL and branch.
 
 `core/rule_lookup.go` and the exit check in `core/route.go` call `tunnel.MatchRoute`. It reuses the live metadata
@@ -87,7 +87,7 @@ still occur.
 To move to a newer mihomo release, rebase the patches onto its tag, never onto the tip of `Alpha`:
 
 ```bash
-cd core/Clash.Meta
+cd core/mihomo
 git fetch upstream --tags    # MetaCubeX/mihomo
 git switch -c curate/v1.19.Y curate/v1.19.X
 git rebase --onto v1.19.Y v1.19.X
@@ -103,7 +103,10 @@ git push -u origin curate/v1.19.Y
 - Commit Core patches under our own identity, ported ones included (`git commit --amend --reset-author`), and record
   their source in this repository.
 - Never rewrite or delete a pushed Core branch: release tags pin commits that only our fork holds. v100.0.8 to
-  v100.0.19 pin the deleted `lim-kim930/Clash.Meta`, so they can no longer be built from GitHub.
+  v100.0.19 pin a Core repository that is deleted, so they can no longer be built from GitHub.
+- Older revisions, every tag up to v100.0.19 included, keep the Core under another path. With `submodule.recurse` on,
+  set `submodule.active` to `core/mihomo` and `plugins/prism_ui` instead of `.`, or checking one out fails halfway and
+  leaves the tree modified.
 
 ### UI library fork
 
@@ -135,10 +138,9 @@ To cut a new release (stable or beta):
 
 ```bash
 development_branch="$(git branch --show-current)"
-git checkout release
-git reset --hard "$development_branch"
+git switch -C release "$development_branch"
 # Bump version in pubspec.yaml to 100.x.y+YYYYMMDDNN
-git commit -am "chore(release): 100.x.y"
+git commit -m "chore(release): 100.x.y" pubspec.yaml
 # Push only the release branch first; rebuilding it may require a leased force push.
 git push --force-with-lease origin release
 # Create and push the release tag immediately; the tag workflow runs checks and packaging.

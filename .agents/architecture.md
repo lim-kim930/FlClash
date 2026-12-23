@@ -71,7 +71,7 @@ stored as JSON in the `profiles.overrides` column, with every key available, and
 `_makeRealProfileTask` merges whatever it is handed; there is no on/off toggle, a picked key is the override.
 
 Each `*OverrideKey` names one Clash key, with `parent.field` paths for nested maps, and covers every yaml key of the
-matching mihomo raw struct; `test/models/{dns,ntp,sniffer}_override_test.dart` read `core/Clash.Meta/config/config.go`
+matching mihomo raw struct; `test/models/{dns,ntp,sniffer}_override_test.dart` read `core/mihomo/config/config.go`
 and fail when a core bump adds or drops one. `overrideJson` builds the fragment in model order and writes every picked
 key as it is, empty included, for every profile type: an emptied entry clears the profile's value, and a key the core
 refuses empty, such as `nameserver`, or `proxy-server-nameserver` under `respect-rules`, fails the config in the core.
@@ -222,11 +222,11 @@ re-applies the profile; keep-alive is forced off on Android, and only Linux hono
 
 ## HTTPS Decryption
 
-The bundled core has no MITM: it stays private, on `feature/mitm` in FlClash-internal and `feature/mitm-latest` in
-Clash.Meta-internal, with the architecture notes of that version. The core keeps the `mitm.*` method names and answers
-them `not_implemented`, and `SetMitmPressure` does nothing. The app keeps its pages, modules and trust stores behind
-`rsFeature`, a const that is false here and that the rs line strips instead of turning on, so it closes every entry
-and sends the core no modules or capture. Tests that need MITM on run inside `if (rsFeature) { ... }`.
+The bundled core has no MITM: upstream kept it private, with the architecture notes of that version. The core keeps the
+`mitm.*` method names and answers them `not_implemented`, and `SetMitmPressure` does nothing. The app keeps its pages,
+modules and trust stores behind `rsFeature`, a const that is false here and that the rs line strips instead of turning
+on, so it closes every entry and sends the core no modules or capture. Tests that need MITM on run inside
+`if (rsFeature) { ... }`.
 
 Consent to a module's scripts covers `mitmScriptScope`: every line declaring a script, as written, and every line run
 now, which names its script by a hash of the content. An update that adds to that scope turns the module off until the
@@ -417,7 +417,7 @@ Go event delivery is intentionally non-blocking:
   the Flutter engine detaches while the service keeps the Core running; request and DNS events would otherwise be
   encoded per connection and per query for nobody.
 
-DNS query events come from the Clash.Meta fork's `dns/patch.go` and are raised where mihomo writes its `[DNS]` debug
+DNS query events come from the mihomo fork's `dns/patch.go` and are raised where mihomo writes its `[DNS]` debug
 log, so the DNS page lists the same resolutions: one event per cache hit, and one per upstream exchange however many
 callers singleflight merged into it, carrying the upstream whose answer was used. Fake-IP and hosts answers never reach
 a resolver and are not recorded. Queries from apps arrive with the `DNSContext` that `Service.ServeMsg` created and
@@ -1731,7 +1731,7 @@ Platform projects copy the artifacts out of `libclash/`; application code must n
 Setup keeps its own cache under `.dart_tool/setup_build_cache/v1/` because it builds a Go core and, on Windows and
 Linux, a Rust helper:
 
-- Go fingerprints cover the target-specific `go list -deps` inputs in `core/` and `Clash.Meta`, module files, the
+- Go fingerprints cover the target-specific `go list -deps` inputs in `core/` and `core/mihomo`, module files, the
   effective build configuration, `setup_hooks` sources, target flags and the Go toolchain.
   Helper fingerprints cover its Rust sources and manifests, Cargo/Rust toolchains and flags, and the expected Core
   SHA256.
@@ -1783,7 +1783,7 @@ Windows helper integrity/version check:
 Build configuration defaults live in `plugins/setup/setup_hooks/lib/src/options.dart` and can be overridden via the root
 `build_config.yaml`.
 
-`core_version` in `build_config.yaml` is the mihomo release tag the `core/Clash.Meta` fork is based on. Upstream injects
+`core_version` in `build_config.yaml` is the mihomo release tag the `core/mihomo` fork is based on. Upstream injects
 its version only from its own CI, so the fork alone reports the placeholder `1.10.0` in `/version` and in protocol
 user agents; `GoBuilder` passes the value as `-X github.com/metacubex/mihomo/constant.Version=...` for every build,
 local and CI alike. Bump it whenever the submodule moves onto a new upstream release.

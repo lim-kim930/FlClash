@@ -7,11 +7,11 @@ root=$(git rev-parse --show-toplevel)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
-rsync -a --exclude .dart_tool/build --exclude build --exclude core/Clash.Meta \
+rsync -a --exclude .dart_tool/build --exclude build --exclude core/mihomo \
   "$root/" "$scratch/"
-mkdir -p "$scratch/core/Clash.Meta/component/ca"
-cp "$root/core/Clash.Meta/component/ca/ca-certificates.crt" \
-  "$scratch/core/Clash.Meta/component/ca/" 2>/dev/null || true
+mkdir -p "$scratch/core/mihomo/component/ca"
+cp "$root/core/mihomo/component/ca/ca-certificates.crt" \
+  "$scratch/core/mihomo/component/ca/" 2>/dev/null || true
 
 cd "$scratch"
 # `dart run` runs the build hooks, and the Go core they build is left out above.

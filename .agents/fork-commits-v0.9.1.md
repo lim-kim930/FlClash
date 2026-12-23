@@ -21,7 +21,7 @@
 | C8 | d65ed708 | feat(routing): add domain and IP routing lookup |
 | C9 | this document's commit | chore(agents): consolidate fork workflow and allow attribution |
 
-Core 独立分支为 `lim-kim930/Clash.Meta:curate/v0.9.1-routing`。
+Core 独立分支为当时 Core fork 的 `curate/v0.9.1-routing`，该仓库现已删除。
 以 v0.9.1 固定的 `8380d0e7462f061a964323e9bf3129a236fcc5d5` 为基线，整理为一个提交：
 `a642db35031262f258f1e3b15244943ffbb88893`，包含原 `b4163890` 的查询 API 与锁修复。
 父仓库固定 gitlink 前已推送，CI 可获取。

@@ -39,7 +39,7 @@ help: ## List every target and variable
 
 setup: submodules pub-get ## Fetch submodules and Dart packages
 
-submodules: ## Update git submodules (Clash.Meta core sources, prism_ui)
+submodules: ## Update git submodules (mihomo core sources, prism_ui)
 	git submodule update --init --recursive
 
 pub-get: ## flutter pub get

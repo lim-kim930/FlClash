@@ -8,7 +8,7 @@ build, the only kind a shared host may run.
 
 ## Building
 
-Update submodules first. The ClashMeta Go core lives in `core/Clash.Meta/`, the UI library in `plugins/prism_ui/`.
+Update submodules first. The mihomo Go core lives in `core/mihomo/`, the UI library in `plugins/prism_ui/`.
 
 ```bash
 git submodule update --init --recursive

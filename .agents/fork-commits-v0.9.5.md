@@ -7,7 +7,7 @@
 - Development branch: `curate/v0.9.5`; `curate/v0.9.4` remains available.
 - Core baseline pinned by the release: `fea29264f541cba170bb8b7dda84697aa1dbcc3b`.
 - Patched Core: `38faa110505c125845a76dee330cdc22a0427cc0`, pushed to
-  `lim-kim930/Clash.Meta`, branch `curate/v0.9.5-routing`, before the parent gitlink.
+  the Core fork of that time, branch `curate/v0.9.5-routing`, before the parent gitlink.
 - Prism UI: `cae9a43572bddb9b20b9350ef7fde3f434a758c7`.
 - Flutter: 3.50.1 locally and in CI; the package language bound stays at Dart 3.10.
 
@@ -119,4 +119,4 @@ The Core moved from `38faa110` to `3b2d12ae`, both based on mihomo v1.19.34. It
 drops files nothing calls, file-name checks that repeated a case-insensitive
 match, and `ResolveRoute`, whose only caller now uses `MatchRoute`. It lives in
 `lim-kim930/mihomo`, a direct fork of `MetaCubeX/mihomo`, which replaces the
-deleted `lim-kim930/Clash.Meta`.
+earlier Core fork, now deleted.

@@ -18,7 +18,7 @@ Verify) and `make help`; this skill decides which of them a change runs and wher
 | `plugins/setup` | `dart analyze` and `dart test` in `plugins/setup/setup_hooks` | host |
 | `plugins/rust_api/rust` | `make rust-check`; the root tests that load the library, such as `test/plugins/code_forge/` and `test/core/desktop/ipc_native_test.dart` | host; Linux for `cfg(target_os = "linux")` |
 | `services/helper` | `make rust-check` | host; Windows for `--features windows-service` |
-| `core/*.go`, the `core/Clash.Meta` pointer | `make core-check core-test`; root tests that read Go sources, such as `test/core/protocol_contract_test.dart` and `test/models/` | host |
+| `core/*.go`, the `core/mihomo` pointer | `make core-check core-test`; root tests that read Go sources, such as `test/core/protocol_contract_test.dart` and `test/models/` | host |
 | `android/` | compile the touched modules, the JVM unit tests | host; a device or emulator for system callbacks such as always-on VPN, revoke, the permission UI, rapid start and stop |
 | `linux/`, `macos/`, `windows/`, `plugins/*/{linux,macos,windows}` | `flutter build <platform> --debug` | that platform |
 | `tool/` scripts, `Makefile` | `test/tool/` | host |
@@ -88,8 +88,8 @@ Dart-only run in a worktree that cannot build it:
 1. Check out the submodules at the commits the tree records (`git submodule status`), or extract them from another
    checkout's submodule with `git -C <checkout>/<submodule> archive <commit> | tar -x -C <submodule>`.
    `flutter pub get` needs `plugins/prism_ui`; every `flutter test` needs the asset
-   `core/Clash.Meta/component/ca/ca-certificates.crt` and stops at `No file or variants found for asset` without it;
-   tests under `test/models/` and `test/providers/` read Go sources under `core/Clash.Meta/`.
+   `core/mihomo/component/ca/ca-certificates.crt` and stops at `No file or variants found for asset` without it;
+   tests under `test/models/` and `test/providers/` read Go sources under `core/mihomo/`.
 2. Turn off only the `setup` hook:
    `perl -0pi -e 's/(setup:\n\s+build_assets:) true/$1 false/' pubspec.yaml`. Keep `rust_api` on: the editor tests in
    `test/plugins/code_forge/` and `test/core/desktop/ipc_native_test.dart` load the Rust library (see
