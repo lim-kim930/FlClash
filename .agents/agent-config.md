@@ -35,8 +35,6 @@ match a task against the skill `name` and `description`, then load the full inst
   probes that measure them.
 - `test-scope`: which checks a change runs and on which machine, across Dart, Go, Rust, Android, desktop and CI
   files; reading a `tool/test.dart` run, and Dart-only runs without the Go core build.
-- `pre-commit-quality-review`: lightweight triage before every commit, with scoped structural review and decisions on
-  concrete regressions by whoever authorized the commit.
 
 ## Skill Authoring Rules
 
