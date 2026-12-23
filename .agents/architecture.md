@@ -557,11 +557,11 @@ automatic retry is off because a retry after an HTTP 429 spends the same per-out
 
 The UI comes in two layers, plus the app's own widgets:
 
-- `prism_ui`, a path dependency on the submodule `plugins/prism_ui` (repository `chen08209/prism_ui`), is the UI library; `prism_ui/lib/` paths in these docs are in that submodule: the components and design tokens that know nothing of FlClash. Shapes,
+- `prism_ui`, a path dependency on the submodule `plugins/prism_ui` (repository `lim-kim930/prism_ui`, our fork of `chen08209/prism_ui`), is the UI library; `prism_ui/lib/` paths in these docs are in that submodule: the components and design tokens that know nothing of FlClash. Shapes,
   surfaces, motion, colors, the scaffold's layout (`PrismScaffold`, `ScaffoldBar`, `AppBar`), sheets, popups, list rows and groups, buttons, glass, and the glyph engine with the few
   glyphs the components draw themselves (`Glyphs`). It ships no app assets and names nothing from the app; its own
-  shader goes with it as `packages/prism_ui/shaders/liquid_glass.frag`. A change to it lands and publishes there
-  first, then this app moves its version constraint. Its `pubspec.yaml`
+  shader goes with it as `packages/prism_ui/shaders/liquid_glass.frag`. A change to it lands in our fork
+  first, then this app moves the submodule pin. Its `pubspec.yaml`
   is the boundary: it cannot import `package:fl_clash`, Riverpod, or
   anything else it does not declare.
 - `lib/ui/` is what FlClash adds on top: the app's glyphs (`AppGlyphs`), the fonts it bundles (`FontFamily`,

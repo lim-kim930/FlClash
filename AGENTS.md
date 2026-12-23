@@ -105,6 +105,12 @@ git push -u origin curate/v1.19.Y
 - Never rewrite or delete a pushed Core branch: release tags pin commits that only our fork holds. v100.0.8 to
   v100.0.19 pin the deleted `lim-kim930/Clash.Meta`, so they can no longer be built from GitHub.
 
+### UI library fork
+
+`plugins/prism_ui` is [lim-kim930/prism_ui](https://github.com/lim-kim930/prism_ui), our fork of
+`chen08209/prism_ui`. As with the Core, push a commit there before the parent commit that pins it, and never rewrite a
+pushed branch.
+
 ### Port from upstream, never rebase onto it
 
 Upstream's code after v0.9.5 is written against Concord, so rebasing onto `upstream/main` or merging it would bring the
