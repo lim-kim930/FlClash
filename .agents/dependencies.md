@@ -23,33 +23,22 @@
 ## Forked Dependencies
 
 No `pubspec.yaml` dependency comes from a fork. The two forks the app is built from are our own submodules,
-`core/mihomo` and `plugins/prism_ui`; see [fork.md](fork.md).
+`core/mihomo` and `plugins/prism_ui`; see [fork.md](fork.md). When a dependency has to be forked, record here what the
+fork changes and what has to be true before the published package can return.
 
-FlClash's author had forked the packages below and replaced each fork with code in this repository, which is ours to
-maintain now. When a dependency has to be forked again, record here what the fork changes and what has to be true
-before the published package can return.
+Code in this repository stands in for four packages that used to be forked:
 
-The `window_manager` fork (`chen08209/window_manager`, tag `v0.5.1-flclash.3`)
-was replaced by an in-repo plugin, now rust_api's `window/` module; the behaviors
-it carried (work-area maximize with a hidden title bar on Windows, geometry
-restore on re-map on Linux, corner preference, terminate and activate events)
-live there, see Desktop Window in `architecture.md`.
-
-The `launch_at_startup` fork (`chen08209/launch_at_startup`) was replaced by the
-`launch` module of `plugins/rust_api`, which reads and writes the same entries; see
-"rust_api Crate Layout" in `architecture.md`.
-
-The `yaml_writer` fork (`chen08209/yaml_writer`) was replaced by
-`lib/common/yaml_writer.dart`. Its key quoting let keys such as `!a`, `'a` or
-`0x1F` reach the Core's yaml.v3 as a parse error or a non-string; a merge key
-`<<` stays plain on purpose, because `package:yaml` keeps it as an ordinary key
-and the Core applies the merge.
-
-The `code_forge` fork (`chen08209/code_forge`) is frozen: its Dart code now lives
-in the in-repo `plugins/code_forge` package and its Rust code in the `editor/`
-module of `plugins/rust_api`, both trimmed to what FlClash uses.
-`plugins/code_forge/README.md` records what was kept and what was removed;
-upstream's MIT notice stays in `plugins/code_forge/LICENSE`.
+- `window_manager`: the `window/` module of `plugins/rust_api`, which keeps what the fork had added: the work-area
+  maximize with a hidden title bar on Windows, the geometry restore on re-map on Linux, the corner preference, and the
+  terminate and activate events. See Desktop Window in `architecture.md`.
+- `launch_at_startup`: the `launch/` module of `plugins/rust_api`, which reads and writes the same entries. See
+  "rust_api Crate Layout" in `architecture.md`.
+- `yaml_writer`: `lib/common/yaml_writer.dart`, because the fork let keys such as `!a`, `'a` or `0x1F` reach the Core's
+  yaml.v3 as a parse error or a non-string. A merge key `<<` stays plain on purpose: `package:yaml` keeps it as an
+  ordinary key, and the Core applies the merge.
+- `code_forge`: the `plugins/code_forge` package and the `editor/` module of `plugins/rust_api`, both trimmed to what
+  FlClash uses. `plugins/code_forge/README.md` records what was kept and what was removed; upstream's MIT notice stays
+  in `plugins/code_forge/LICENSE`.
 
 ## Dependency Ceilings
 
