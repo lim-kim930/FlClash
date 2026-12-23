@@ -513,8 +513,8 @@ saved. Release builds therefore start cold; branch runs keep the caches.
 - setup-go keys its entry on the `cache-dependency-path` files alone and saves only on a miss, so jobs listing the
   same files share one entry holding the build cache of whichever finished first. `desktop` and `android` each add
   the file that drives their Core build to get an entry of their own.
-- setup-gradle writes only on the default branch unless told otherwise. `cache-read-only` in `android` names the
-  branches that may write, and a development branch it does not name starts Gradle cold every time. Its entries are
+- setup-gradle writes only on the default branch unless told otherwise. `cache-read-only` in `android` lets `main` and
+  the `curate/*` development branches write; a branch it does not name starts Gradle cold every time. Its entries are
   keyed by job, which is one more reason the release build gains nothing from caching.
 
 ## Worktree Tooling
