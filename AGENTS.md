@@ -217,14 +217,3 @@ Linux run decides them.
 Without Rust, a full local run also fails in the tests that load its library: `test/plugins/code_forge/`,
 `test/plugins/rust_api/tray_test.dart`, `test/pages/{editor,editor_load}_test.dart`,
 `test/views/{profile_preview,proxy_providers_view}_test.dart` and `test/widgets/uncovered_views_test.dart`.
-
-### Consolidated fork history
-
-The v0.9.1 consolidation maps the previous 36 commits to nine feature commits.
-See [.agents/fork-commits-v0.9.1.md](.agents/fork-commits-v0.9.1.md) for the exact source commits, discarded paths,
-repairs, and verification limits. The original `dev` history and release tags remain available.
-
-The 0.9.5 sync records each old commit kept, adapted or omitted in
-[.agents/fork-commits-v0.9.5.md](.agents/fork-commits-v0.9.5.md), including the
-upstream connection-detail replacement and the controls rebuilt for its new UI.
-The same file maps those commits to the current ones, rewritten by feature on 2026-12-23.

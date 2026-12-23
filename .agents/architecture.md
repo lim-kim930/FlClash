@@ -1437,6 +1437,15 @@ return a wrapper one `revision` ahead, and the rules below hold for it too.
 
 `add`/`clear` mutate in place without advancing the generation; use them only on
 a buffer you own outright (seeding, resets, tests), never on published state.
+`cleared` starts a new buffer instead and is what clears the logs, DNS queries
+and requests for the user. For requests it keeps the connections still open with
+their traffic, and a poll that began before it cannot bring the others back.
+
+`ConnectionSorter` (`lib/features/connection/connection_sort.dart`) orders the
+Requests page by a column the user picks. Only keys and indexes cross into its
+isolate, a superseded sort or one that ends after disposal is dropped, equal keys
+stay newest first, and the order holds while the pointer rests on a list that
+follows new requests. Without a sort the page keeps its minute groups.
 
 ### Background Work
 
