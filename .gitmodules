@@ -1,7 +1,7 @@
 [submodule "core/Clash.Meta"]
 	path = core/Clash.Meta
 	url = git@github.com:lim-kim930/mihomo.git
-	branch = curate/v1.19.34
+	branch = curate/v1.19.35
 [submodule "plugins/prism_ui"]
 	path = plugins/prism_ui
 	url = git@github.com:lim-kim930/prism_ui.git

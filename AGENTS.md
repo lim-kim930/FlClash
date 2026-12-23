@@ -77,7 +77,7 @@ maintained here: upstream's later copies describe Concord, so never sync them ov
 
 `core/Clash.Meta` is [lim-kim930/mihomo](https://github.com/lim-kim930/mihomo), our fork of
 [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo). Its branches are named after the mihomo release they sit on:
-`curate/v1.19.34` is that release plus 13 patches, twelve inherited from `chen08209/Clash.Meta` and our
+`curate/v1.19.35` is that release plus 12 patches, eleven inherited from `chen08209/Clash.Meta` and our
 `tunnel.MatchRoute`. The gitlink pins the exact Core commit; `.gitmodules` records the URL and branch.
 
 `core/rule_lookup.go` and the exit check in `core/route.go` call `tunnel.MatchRoute`. It reuses the live metadata

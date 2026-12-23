@@ -116,7 +116,7 @@ class AboutView extends ConsumerWidget {
                 glyph: AppGlyphs.cpu,
                 title: appLocalizations.core,
                 url:
-                    'https://github.com/lim-kim930/mihomo/tree/curate/v1.19.34',
+                    'https://github.com/lim-kim930/mihomo/tree/curate/v1.19.35',
                 label: 'github.com/lim-kim930/mihomo',
               ),
             ],
