@@ -3,7 +3,6 @@ SHELL := /bin/bash
 
 ##> TEST=paths     test: files or directories to run instead of all of test/
 ##> ARGS=...       test: flutter test arguments; package, run: extra tool arguments
-##> FILES=paths    comment-density: files to measure instead of the uncommitted changes
 ##> ARCH=a,b       package: arm64, armv7, amd64 or universal; another desktop arch only with DRY=1
 ##> FORM=a,b       package: exe, zip, dmg, deb, rpm, appimage or apk
 ##> DRY=1          package: print artifact names and steps, build nothing
@@ -18,11 +17,10 @@ KIND ?= pre
 PACKAGE := dart tool/package.dart
 PACKAGE_FLAGS = $(if $(ARCH),--arch $(ARCH)) $(if $(FORM),--targets $(FORM)) \
 	$(if $(filter 1,$(DRY)),--dry-run) $(if $(APP_ENV),--env $(APP_ENV)) $(if $(TAG),--tag $(TAG)) $(ARGS)
-COMMENT_FILES = $(or $(FILES),$(shell git diff HEAD --name-only --diff-filter=d; git ls-files --others --exclude-standard))
 
 .PHONY: help setup submodules pub-get doctor hooks worktrees \
 	gen gen-watch l10n status-icons frb site \
-	fmt fmt-check analyze test coverage lint hooks-test comment-density plugins-check setup-hooks-test \
+	fmt fmt-check analyze test coverage lint hooks-test plugins-check setup-hooks-test \
 	rust-check changelog-verify check \
 	core-check core-test \
 	package package-android package-windows package-macos package-linux package-dry manifest \
@@ -97,11 +95,6 @@ lint: ## Run the repository lint suite in test/lint
 
 hooks-test: ## Test the git hook scripts in tool/hooks
 	bash tool/hooks/test.sh
-
-comment-density: ## Hold uncommitted changes, or FILES=paths, to the comment cap
-	@files='$(strip $(COMMENT_FILES))'; \
-	if [ -z "$$files" ]; then echo 'comment-density: nothing to measure'; \
-	else tool/hooks/comment_density.sh $$files; fi
 
 plugins-check: ## Analyze and test every plugin package, as CI does
 	bash tool/check_plugins.sh

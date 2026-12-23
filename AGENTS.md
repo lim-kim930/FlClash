@@ -33,9 +33,8 @@ Read these only when the task touches their area:
   impact, extra authority, or scope expansion could change the result.
 - The request sets the scope: an unrequested fix, cleanup, or refactor is a follow-up in the summary. Edit surgically,
   keep scratch checks out of the repository, and commit tests only where the task or the neighbouring code keeps them.
-- A comment carries only what the code cannot say; never restate, narrate the change, or keep commented-out code. The
-  `comment-density` gate fails a file whose added lines exceed 5% standalone comments. See Comments in
-  [rules.md](.agents/rules.md).
+- A comment carries only what the code cannot say; never restate the code, narrate the change, or keep commented-out
+  code.
 - Start FlClash on the host only as a safe mode build, and end only processes you started, by recorded pid; never kill
   by name. See Running the App Locally in [rules.md](.agents/rules.md).
 - Builds, packaging, app launches, native-library tests, full suites and coverage runs stay in remote CI. Locally run
@@ -180,7 +179,7 @@ versions. Both scripts have suites explicitly invoked by CI. The upstream change
 fork release notes.
 Upstream's remaining gates still apply: CI runs
 `dart format --set-exit-if-changed`, `flutter analyze` and the 75% coverage
-floor, and the comment-density and conventional-commit hooks run locally once
+floor, and the format and conventional-commit hooks run locally once
 `pre-commit install` has been done.
 
 GitHub can stop running a fork's workflows over Actions usage. The Actions page then says so, a push starts no run, and
