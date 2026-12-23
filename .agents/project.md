@@ -1,6 +1,6 @@
 # Project Context
 
-FlClash is a multi-platform proxy client based on mihomo, built with Flutter. It supports Android, Windows, macOS, and Linux, drawing its own components in the `prism_ui` package: a color system of its own with Apple's Human Interface interaction conventions.
+FlClash is a multi-platform proxy client based on mihomo, built with Flutter. It supports Android, Windows, macOS, and Linux, drawing its own components in the `prism_ui` package: a color system of its own with Apple's Human Interface interaction conventions. This repository is a hard fork that keeps mihomo; see Fork Workflow in [AGENTS.md](../AGENTS.md#fork-workflow).
 
 ## Version Notes
 
@@ -24,21 +24,12 @@ FlClash is a multi-platform proxy client based on mihomo, built with Flutter. It
 
 ## Forked Dependencies
 
-One `pubspec.yaml` dependency is pinned to a fork by commit SHA. The fork lives
-under `chen08209`, the same account that owns this repository, so it is
-maintained in-house rather than tracked from a third party: advancing a pin is a
-local decision, and there is no external maintainer to wait on for the patch
-itself. What the fork still waits on is the *upstream* fix that would let the pin
-be dropped entirely, recorded below.
+No `pubspec.yaml` dependency comes from a fork. The two forks the app is built from are our own submodules,
+`core/mihomo` and `plugins/prism_ui`; see Fork Workflow in [AGENTS.md](../AGENTS.md#fork-workflow).
 
-Each entry records what the fork changes and what has to be true before it can go
-back to the published package, so a future upgrade does not have to rediscover it.
-Re-verify a fork by diffing its pub cache checkout against the published version
-of the same number:
-
-```bash
-diff -ru ~/.pub-cache/hosted/pub.dev/<name>-<version> ~/.pub-cache/git/<name>-<sha>
-```
+FlClash's author had forked the packages below and replaced each fork with code in this repository, which is ours to
+maintain now. When a dependency has to be forked again, record here what the fork changes and what has to be true
+before the published package can return.
 
 The `window_manager` fork (`chen08209/window_manager`, tag `v0.5.1-flclash.3`)
 was replaced by an in-repo plugin, now rust_api's `window/` module; the behaviors

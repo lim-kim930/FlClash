@@ -174,11 +174,12 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
 
 ## Core API Safety
 
-- `core/mihomo` is a fork of mihomo, and changes to it are budgeted for features, not repairs. Fixing a bug there is
-  low priority even when the bug is real and the fix is small: every patch is one more thing to carry across an upstream
-  rebase. Solve it on the FlClash side of the boundary and note the mihomo behaviour you are working around. Reach into
-  the submodule only for a feature that has nowhere else to live, or when the problem is one the FlClash patches
-  themselves introduced — and say which of the two it is in the commit message.
+- `core/mihomo` is our fork of mihomo, and changes to it are budgeted for features, not repairs. Fixing a bug there is
+  low priority even when the bug is real and the fix is small: every patch is one more thing to carry across each move
+  to a newer mihomo release. Solve it on the FlClash side of the boundary and note the mihomo behaviour you are working
+  around. Reach into the submodule only for a feature that has nowhere else to live, or when the problem is one our own
+  patches introduced, and say which of the two it is in the commit message. Drop a patch once a release has it. See Core
+  fork maintenance in [AGENTS.md](../AGENTS.md#core-fork-maintenance).
 - Do not expose direct filesystem deletion APIs through Core or helper IPC; use
   a scope-specific cleanup API instead.
 - The desktop IPC socket in `plugins/rust_api` admits a Unix peer only when its effective uid is the app's own or root:
@@ -658,6 +659,7 @@ Subjects follow Conventional Commits and are enforced by the `commit-msg` hook i
 - Descriptions start in lower case, omit the trailing period, and keep the whole subject within 100 characters.
   Identifiers and acronyms keep their own casing, as in `fix(ui): AppBar text is truncated`.
 - `Merge`/`Revert` subjects and `fixup!`/`squash!` commits are exempt.
+- An agent-assisted commit ends with a `Co-authored-by` trailer naming the coding agent that did the work.
 
 Write what the change does, not that something changed: `perf(views): stop redoing per-frame work in build`, not
 `Optimize more details`.
@@ -669,42 +671,29 @@ Install the hooks once with `pre-commit install --hook-type pre-commit --hook-ty
 A follow-up lands as a regular commit. Create a `fixup!` commit only when the user asks for one, aimed at the commit
 that introduced what it amends.
 
-- Only stable tags (`vX.Y.Z`) close a commit. A target reached only by pre-release tags (`vX.Y.Z-pre.N`) is still open
+- Only stable tags (`vX.Y.Z`) close a commit. A target reached only by beta tags (`vX.Y.Z-beta.N`) is still open
   for fixups. A commit a stable tag contains takes no fixup, even on request; check with
-  `git tag --contains <target> | grep -v -- '-pre'`, which must print nothing.
+  `git tag --contains <target> | grep -v -- '-beta'`, which must print nothing.
 - Asking for a fixup means creating the `fixup!` commit only. Do not run `git rebase --autosquash`, amend, or otherwise
   fold it into its target unless the user asks for the squash.
 
-### Changelog Trailers
+### Release Notes And Changelog Trailers
 
-`tool/changelog.dart` builds the user facing changelog from the commit history, so the trailers below are the copy that
-ships to users. The subject stays the developer facing summary and is only the fallback.
+`.github/scripts/generate_release_notes.sh` builds our release notes from commit subjects alone, so write the subject
+for someone reading the notes.
 
-```text
-feat(profiles): support per-profile override script
-
-Changelog: Per-profile override scripts
-```
-
-- `Changelog:` is the English entry. `Changelog: skip` drops the commit from the changelog entirely.
-- The changelog is English only. A `Changelog-<locale>:` or `Breaking-<locale>:` trailer fails the hook, because
-  translated release copy does not belong in the commit history. Translate after the fact if ever needed, not in the
-  commit message.
-- `Changelog-Type:` moves an entry into another group, for example to promote a `refactor` that users will notice. Valid
-  values are `breaking`, `feat`, `fix`, `perf`, `revert`.
-- `BREAKING CHANGE:` is required whenever the subject carries `!`, and its text becomes the breaking entry. A `!` commit
-  therefore needs two lines of copy: the footer for the breaking entry and `Changelog:` for the normal one.
-
-`feat`, `fix`, `perf`, `revert` and breaking commits are collected by default; every other type is dropped unless it
-carries a `Changelog:` trailer. Commits missing a trailer reuse their subject; for `feat`, `fix` and `perf` the hook
-says so without blocking.
+Changelog trailers belong to upstream's `tool/changelog.dart`, whose output the fork does not maintain. Our notes take
+nothing from `Changelog:` or `Changelog-Type:`: leave them out, and ignore the hook's note about a missing one. The hook
+still rejects `Changelog-<locale>:`, `Breaking-<locale>:` and an unknown `Changelog-Type:`, and a subject with `!` needs
+a `BREAKING CHANGE:` footer that says what breaks.
 
 ## Migrations
 
-An upgrade starts from the last release, not from the previous development build. Before writing a legacy reader, a
-data move, or a test for one, check that the state it reads shipped: `git tag --contains <commit>` on the commit that
-introduced it, or `git show <tag>:<path>` for the file as the release had it. A state that only ever existed between
-two releases gets no migration; a development install holding it may lose that setting or fall back to its default.
+An upgrade starts from the last release, here the newest `v100.*` tag, not from the previous development build. Before
+writing a legacy reader, a data move, or a test for one, check that the state it reads shipped:
+`git tag --contains <commit>` on the commit that introduced it, or `git show <tag>:<path>` for the file as the release
+had it. A state that only ever existed between two releases gets no migration; a development install holding it may lose
+that setting or fall back to its default.
 
 A release that resets or rewrites settings, instead of reading their old shape, adds a step to `_upgrades` in
 `lib/common/migration.dart` under the next `upgradeVersion`. A step takes and returns the `Config`, runs once on an
@@ -720,13 +709,15 @@ name, so it can run again on a database that went through part of it. Its tests 
 
 ## rsFeature
 
-`rsFeature` (`lib/common/constant.dart`) keeps off what only the rs line's Concord core serves, such as MITM. The rs
-line does not turn it on: `tool/strip_rs_feature.dart` removes every check, so a check takes one of three forms,
+`rsFeature` (`lib/common/constant.dart`) keeps off what only upstream's Concord core serves, such as MITM. Upstream
+shipped that as a second release line, `rs`, which removed the checks with `tool/strip_rs_feature.dart` instead of
+turning the flag on. This fork has no such line: the flag stays false, the code behind it never runs, and nothing new
+goes behind it.
+
+CI still strips a scratch copy and analyzes it (`make strip-check`), so a check takes one of three forms,
 `if (rsFeature) element` in a collection, `rsFeature && x`, or `if (rsFeature) { ... }` with no else. Anything else,
-a negation or an else branch included, fails `test/lint/rs_feature_forms_test.dart`. Only a feature dev does not have
-otherwise goes behind it; code that replaces something dev already has stays on the rs line. A test that needs the
-feature on runs inside `if (rsFeature) { ... }`. `make strip-check`, which CI runs, strips a scratch copy and analyzes
-it.
+a negation or an else branch included, fails `test/lint/rs_feature_forms_test.dart`. A test that needs the feature on
+runs inside `if (rsFeature) { ... }`.
 
 ## Generated Code
 

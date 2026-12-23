@@ -42,7 +42,8 @@ callbacks, application exit, and crash/disconnect recovery all reach it. Always-
 
 ## Verification
 
-Focused tests live at the narrowest layer, and the matching commands are in `.agents/commands.md`:
+Focused tests live at the narrowest layer, and the matching commands are in `.agents/commands.md`. The host runs the
+Dart ones; Go, Gradle and cargo tests run in remote CI:
 
 - Desktop lifecycle/transport/RPC: `test/core/desktop/` plus `test/core/service_test.dart`.
 - Cross-language envelopes/events: `test/core/protocol_contract_test.dart` and `CGO_ENABLED=0 go test .`.

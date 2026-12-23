@@ -73,6 +73,11 @@ This is a hard fork of FlClash v0.9.5 (`deba70d8`), the last stable upstream rel
 `concord-net/FlClash`, replaced the core with Concord, written in Rust, in v0.9.6. `AGENTS.md` and `.agents/` are
 maintained here: upstream's later copies describe Concord, so never sync them over.
 
+- The fork has no users beyond its maintainer: compatibility code and release polish count only for the maintainer's own
+  devices.
+- Call the core mihomo in names, paths and texts. Its former name stays only in the `clashmeta://` link scheme, which
+  subscription sites link to.
+
 ### Core fork maintenance
 
 `core/mihomo` is [lim-kim930/mihomo](https://github.com/lim-kim930/mihomo), our fork of
@@ -97,6 +102,10 @@ git push -u origin curate/v1.19.Y
 - Push the Core branch before the parent commit that pins it, or CI cannot fetch the submodule.
 - Update the gitlink, the branch in `.gitmodules`, `core_version` in `build_config.yaml` and the Core link on the About
   page in one parent commit.
+- A release brings new config keys, and `go mod tidy` in `core/` may be due. `test/models/` fails on a new DNS, NTP or
+  sniffer key and `test/providers/custom_state_test.dart` on a new proxy type. Nothing catches a new TUN key, a new
+  option of a proxy type or a gap in the config editor's completion (`lib/features/editor/clash_schema.dart`), so
+  compare the core's structs between the two releases for those.
 - Review changes to metadata preprocessing, rule matching and configuration locking for compatibility with
   `MatchRoute`. Verify native routing lookup and platform builds in remote CI. Local Dart routing tests use a mock Core
   with both native build hooks disabled.
@@ -153,6 +162,9 @@ Push the `release` branch first, then create and push the release tag without wa
 runs the required checks and packaging before publishing release assets. If tagged CI fails, fix the cause on the
 development branch and prepare a new release version and tag; never move or reuse a pushed tag. Full tests run only in remote CI, never locally.
 
+Never run `tool/release.sh` or `tool/publish.dart` here. They are upstream's: they cut `-pre.N` tags, which our workflow
+rejects, and announce to and prune upstream's releases.
+
 For beta releases, keep `pubspec.yaml` on the numeric base version (`100.x.y+YYYYMMDDNN`) and put the prerelease suffix only in the tag (`v100.x.y-beta.N`), because native package formats do not share one prerelease syntax. In release notes, use the tag version for the `releases/download/v.../` path and the pubspec base version for artifact file names. Increment the `NN` build portion for every pushed beta attempt so Android `versionCode` keeps increasing. Never move or reuse a pushed tag.
 
 ### Fork CI differences
@@ -170,6 +182,10 @@ Upstream's remaining gates still apply: CI runs
 `dart format --set-exit-if-changed`, `flutter analyze` and the 75% coverage
 floor, and the comment-density and conventional-commit hooks run locally once
 `pre-commit install` has been done.
+
+GitHub can stop running a fork's workflows over Actions usage. The Actions page then says so, a push starts no run, and
+a maintainer has to switch them on again there. Pushes made meanwhile are not replayed, so start `build` by hand on the
+branch afterwards. A commit without a run of its own is unverified; report it that way.
 
 ### rerere is enabled — auto-resolved conflicts are not pre-approved
 
@@ -202,6 +218,14 @@ The seven lint failures reproduce against an unmodified upstream v0.9.5 source
 snapshot with the same 16 reported locations. The provider-path test also
 remains identical to upstream. Temporary local copies with normalized paths
 pass these checks; preserve the CI tests and do not exempt unrelated failures.
+
+With `core.autocrlf` on, the core's Go sources check out with CRLF, and the five `proxy fields follow the option structs
+of the core` cases in `test/providers/custom_state_test.dart` fail. Run them in a scratch copy whose core comes from
+`git -c core.autocrlf=false -C core/mihomo archive HEAD`.
+
+`test/common/{link_receiver,macos_update,mitm_trust,window}_test.dart` and
+`test/tool/{site_palette,site_shapes}_test.dart` also fail on a Windows host, whatever the line endings. CI's Linux run
+decides them.
 
 ### Consolidated fork history
 

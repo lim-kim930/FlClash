@@ -63,7 +63,7 @@ Timer cost in a profile is an artifact.
 ### Device numbers
 
 `flutter test` is JIT on the host. A case near the budget, raster cost, and anything glass-related are settled on a
-profile build:
+profile build. `AGENTS.md` keeps builds and app launches off the host, so ask the user before making one:
 
 - Android: `flutter build apk --profile` keeps the release package name, so install it on an emulator or a device
   without the user's release build, or give it a suffix temporarily and restore the build file at once. Read frames

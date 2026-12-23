@@ -181,7 +181,7 @@ distinguish it from a same-account process that can already read FlClash's memor
 or user-to-SYSTEM privilege escalation, not a complete security fix. An open external
 controller is inside the same boundary: its secret is stored under the account, and `/upgrade` stays mounted (it fetches
 fixed MetaCubeX release URLs, not caller-chosen code). mihomo's `IsSafePath` compares paths lexically, so a symlink inside
-the home directory escapes it; that fix belongs upstream, not in the submodule.
+the home directory escapes it; that fix belongs in MetaCubeX/mihomo, not in our fork.
 
 Closing the same-account case requires limiting what a hijacked Core can do. Keeping the main Core unprivileged and
 moving host changes into narrow platform helpers requires architectural work, but need not introduce repeated prompts
@@ -222,17 +222,16 @@ re-applies the profile; keep-alive is forced off on Android, and only Linux hono
 
 ## HTTPS Decryption
 
-The bundled core has no MITM: upstream kept it private, with the architecture notes of that version. The core keeps the
-`mitm.*` method names and answers them `not_implemented`, and `SetMitmPressure` does nothing. The app keeps its pages,
-modules and trust stores behind `rsFeature`, a const that is false here and that the rs line strips instead of turning
-on, so it closes every entry and sends the core no modules or capture. Tests that need MITM on run inside
+The bundled core has no MITM: mihomo offers none, and upstream kept its own private. The core keeps the
+`mitm.*` method names and answers them `not_implemented`, and `SetMitmPressure` does nothing. The app still carries
+upstream's pages, modules and trust stores behind `rsFeature`, a const that stays false here (see rsFeature in
+`rules.md`), so it closes every entry and sends the core no modules or capture. Tests that need MITM on run inside
 `if (rsFeature) { ... }`.
 
 Consent to a module's scripts covers `mitmScriptScope`: every line declaring a script, as written, and every line run
 now, which names its script by a hash of the content. An update that adds to that scope turns the module off until the
 user accepts again, whether it comes by hand, which asks at once, or by auto update, which says so in a banner. None of
-this has met users: settle its interaction, listed in the MITM section of the core integration notes
-(`docs/rust-core/integration.md`, local only), before turning the flag on.
+this has met users.
 
 ## Lifecycle Ownership And Convergence
 
@@ -1783,10 +1782,10 @@ Windows helper integrity/version check:
 Build configuration defaults live in `plugins/setup/setup_hooks/lib/src/options.dart` and can be overridden via the root
 `build_config.yaml`.
 
-`core_version` in `build_config.yaml` is the mihomo release tag the `core/mihomo` fork is based on. Upstream injects
+`core_version` in `build_config.yaml` is the mihomo release tag the `core/mihomo` fork is based on. mihomo injects
 its version only from its own CI, so the fork alone reports the placeholder `1.10.0` in `/version` and in protocol
 user agents; `GoBuilder` passes the value as `-X github.com/metacubex/mihomo/constant.Version=...` for every build,
-local and CI alike. Bump it whenever the submodule moves onto a new upstream release.
+local and CI alike. Bump it whenever the submodule moves onto a newer mihomo release.
 
 ### Packaging
 
@@ -1799,15 +1798,13 @@ and step without building, for any platform.
   Linux binary name and window class come from `BINARY_NAME` and `APPLICATION_ID` in `linux/CMakeLists.txt`.
   `windows/packaging/exe/inno_setup.iss` takes `{{NAME}}` placeholders, filled by `innoVariables`, and nothing else.
 - Names come from `releaseAssetName` in `lib/common/release_asset.dart`, which the in-app updater also uses:
-  `FlClash-<version>-<os>-<arch>[-<form>].<ext>`. The version is the `v*` tag on `HEAD` without its `v` and with `+`
-  turned into `.` (GitHub rewrites `+` in asset names), else `<pubspec version>-nightly.<commit date>.<sha7>`. The
-  version alone tells the lines apart: the line is `rs` when `build_config.yaml` names `concord_dir` and `dev` when it
-  names `core_dir`, whatever the branch, and an rs version starts its prerelease with `rs` (`0.9.5-rs.1`,
-  `0.9.5-rs.nightly.…`). The packager refuses a tag of the other line. The form is `setup` or `portable` on Windows
-  and absent elsewhere.
+  `FlClash-<version>-<os>-<arch>[-<form>].<ext>`. The version is the `v*` tag on `HEAD` without its `v` and, for a
+  beta, without `-beta.N`, else `<pubspec version>-nightly.<commit date>.<sha7>`. The packager also knows upstream's
+  second release line, `rs`, which a `build_config.yaml` naming `concord_dir` instead of `core_dir` selects; this fork
+  builds only `dev`, so an `-rs` tag is refused. The form is `setup` or `portable` on Windows and absent elsewhere.
 - Each run writes `dist/manifest.json` and `FlClash-<version>-SHA256SUMS`. The release job merges the per-platform
-  runs with `dart run tool/package.dart merge`, checks the result with `check` (Release File Names in `commands.md`),
-  and its release notes, Homebrew cask and F-Droid copy read names from the merged manifest.
+  runs with `dart run tool/package.dart merge` and checks the result with `check` (Release File Names in
+  `commands.md`); the download links in its notes take their version from the merged manifest.
 - Kept from the fork's patches: package trees normalized to 0755/0644 before `dpkg-deb`, `rpmbuild` and
   `appimagetool` (see Linux Helper below); `dpkg-deb -Zxz`, because the dpkg of UOS and other Debian derivatives
   cannot unpack Ubuntu's default zstd; `StartupWMClass` in every desktop entry; an `AppRun` that passes its arguments

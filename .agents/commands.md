@@ -6,6 +6,9 @@ command this file documents, so the logic stays in `tool/`; `make doctor` names 
 CI's `dart` job, `make core-check` and `make core-test` the Go wrapper checks CI runs, and `make run` starts the safe mode
 build, the only kind a shared host may run.
 
+[AGENTS.md](../AGENTS.md#highest-priority-rules) limits what an agent runs on the host: builds, packaging, native tests,
+full suites and coverage belong to remote CI, and their commands below say what CI does.
+
 ## Building
 
 Update submodules first. The mihomo Go core lives in `core/mihomo/`, the UI library in `plugins/prism_ui/`.
@@ -70,10 +73,10 @@ hooks:
 ```
 
 CI flips `setup` to `false` with `yq` in its throwaway checkout before
-`dart run tool/changelog.dart` and `dart run tool/test.dart`; no test loads the Go core. `rust_api`
+`dart run tool/test.dart`; no test loads the Go core. `rust_api`
 stays on there because the editor tests in `test/plugins/code_forge/` and the socket
 test in `test/core/desktop/ipc_native_test.dart` load the Rust library the hook
-builds; the release-notes job, which runs no tests, flips both.
+builds; the `upload` job, which runs no tests, flips both.
 Never commit `false`: a build with it set stages whatever `libclash/` already
 holds and bundles no Rust library, which is why `tool/package.dart` refuses to package
 while it is set. For local tests without Go or Rust, temporarily disable both
@@ -297,13 +300,16 @@ What those suites own:
 
 ## Native Component Verification
 
-The CI Go-wrapper checks can be reproduced without CGO (`make core-check core-test`). They cover the Android files
-too, except the cgo one in `timezone/`, which only the gomobile build compiles:
+Remote CI runs this section. On the host, only its format checks and `go vet` do (`make core-check`).
+
+CI's Go checks need no CGO (`make core-check core-test`). They cover the Android files too, except the cgo one in
+`timezone/`, which only the gomobile build compiles:
 
 ```bash
 cd core
 gofmt -l ./*.go ./cmd ./mobile ./platform ./timezone ./tun   # prints nothing when formatted
 CGO_ENABLED=0 go test -count=1 .
+CGO_ENABLED=0 go test -count=1 github.com/metacubex/mihomo/tunnel   # our MatchRoute
 CGO_ENABLED=0 go vet . ./cmd/...
 CGO_ENABLED=0 GOOS=linux go vet ./platform
 GOOS=android GOARCH=arm64 CGO_ENABLED=0 go vet "-tags=$(sed -n 's/^tags: *//p' ../build_config.yaml)" \
@@ -357,117 +363,40 @@ test -f local.properties ||
 Always-on VPN entry, system VPN revoke, actual permission UI, and rapid device start/stop still require Android device or
 emulator validation; Kotlin compilation cannot prove those system callbacks.
 
-## Changelog And Release
+## Release
 
-The changelog is derived from Conventional Commits by `tool/changelog.dart` and written to two committed files:
-`CHANGELOG.md` for readers and `changelog.json` for the renderers. See `.agents/rules.md` for the `Changelog:` trailers
-that decide the wording.
+Follow Release process in [AGENTS.md](../AGENTS.md#release-process). Pushing the tag starts
+`.github/workflows/build.yaml`:
 
-The app ships no changelog of its own. `render release` appends the released version as JSON inside an HTML comment
-(`<!-- flclash:changelog:json … -->`), so the release body GitHub already returns to `checkForUpdate` carries the
-notes shown in the update dialog. `parseReleaseChangelog` reads that block and falls back to the English
-bullets when a release predates it.
+1. `version` takes `vX.Y.Z` or `vX.Y.Z-beta.N` and fails unless `X.Y.Z` is the version in the tagged `pubspec.yaml`.
+   The build number comes from that file as well, so raise it for every pushed tag: Android refuses an update with a
+   lower versionCode.
+2. `build` packages every platform once the check jobs have passed. The app's version name stays `X.Y.Z` for a beta
+   too, so the packager hands the build its tag as `RELEASE_TAG`, and the update check compares that tag.
+3. `upload` merges the per-platform manifests, writes the notes, runs `dart run tool/package.dart check dist` and
+   publishes. A tag with a `-` becomes a prerelease and never the latest release.
 
-```bash
-dart run tool/changelog.dart verify                  # what CI checks
-dart run tool/changelog.dart release --version 0.8.96
-dart run tool/changelog.dart build --unreleased      # changelog.json only, includes untagged work
-dart run tool/changelog.dart markdown                # CHANGELOG.md from changelog.json after a hand edit
-dart run tool/changelog.dart render release --out release.md
-```
+`.github/scripts/generate_release_notes.sh` lists the commit subjects since the latest published release, grouped by
+type. It compares patches, so a commit that shipped before and was only rebased is not listed again.
+`.github/scripts/render_release_template.sh` adds the download links. The update dialog shows the bullets of that body.
 
-Releasing a stable version, in order:
+Upstream's release tools are still in the tree, but nothing here uses them: `tool/release.sh`, `tool/bump_version.sh`,
+`tool/publish.dart`, `tool/changelog.dart` with `CHANGELOG.md` and `changelog.json`, and the `release-plan` and
+`changelog-verify` targets of `make`. They cut `-pre.N` tags, which `version` rejects, want an entry for every stable
+tag in changelog files that end at v0.9.5 here, and announce to and prune upstream's releases.
 
-```bash
-tool/bump_version.sh major
-dart run tool/changelog.dart release --version 0.8.96
-# edit changelog.json, then:
-dart run tool/changelog.dart markdown
-dart run tool/changelog.dart verify
-git commit -am "chore(release): v0.8.96"
-git tag v0.8.96
-git push origin main && git push origin v0.8.96
-```
-
-The tag decides the version, not a commit. A release tag is `vX.Y.Z`, `vX.Y.Z-pre.N`, or `vX.Y.Z-pre.N+M`, where `+M`
-rebuilds prerelease N after a fix; the `version` job rejects any other `v*` tag. It writes `X.Y.Z` from the tag into
-`pubspec.yaml` for the build and upload jobs, with a build number of the tag run's UTC `YYYYMMDDHH`, raised above the
-committed one when that is not already larger, because Android refuses an update with a lower versionCode. The app's
-version name stays `X.Y.Z` for a prerelease too, so the packager hands the build its tag as `RELEASE_TAG`, and the
-update check compares that tag, not the version name. The build number in
-`pubspec.yaml` stays fixed; a local build that must install over a CI one passes its own
-`--build-number`.
-
-Push the tag by name. Every release tag here is lightweight, and `--follow-tags` carries annotated tags only: it skips a
-lightweight one silently, so the branch lands, the tag does not, and the release workflow never fires.
-
-`tool/release.sh` drives both paths so the ordering below cannot be got wrong by hand. It resolves the version (bumping
-the patch when pubspec still names an already tagged one), prints the notes the tag would ship, and only pushes with
-`--push`:
-
-```bash
-tool/release.sh pre --dry-run            # plan and notes, changes nothing
-tool/release.sh pre --push               # tag vX.Y.Z-pre.N on HEAD, push; no commit
-tool/release.sh pre --rebuild --push     # tag vX.Y.Z-pre.N+M on HEAD after a fix
-tool/release.sh stable --push            # changelog, pause for edits, chore(release) commit, tag, push
-```
-
-`--push` goes to `origin`; `--remote NAME` pushes to another remote instead, such as the public repository in a
-checkout whose `origin` is a private mirror.
-
-The release commit comes before the tag on purpose: the generated wording is reviewable in the diff before it ships, and
-the tag is what `render release` reads. CI never writes back to the repository; it only runs `verify`.
-
-The generated notes are a draft. `release.sh stable` stops after `release` so the new version in `changelog.json` can be
-edited, then rewrites `CHANGELOG.md` with `markdown` and runs `verify` before it commits; a failed `verify` stops
-again for another edit. `--yes` skips the stop and commits the generated notes. In the version being released:
-
-- Reword an entry's `text` or `scope`, or write an entry for a commit git would not collect, such as a `refactor`
-  users notice; its `id` is any commit in the range.
-- `"merges": ["<id>", …]` on an entry folds those commits into it, so they need no entry of their own.
-- `"omit": ["<id>", …]` on the version leaves commits out of its notes: internal fixes, or work behind a flag the
-  release ships off, such as MITM under `rsFeature`.
-
-`verify` holds every commit git derives to an entry in its group, a merge or an omission, and every id, merge and
-omission to the version's range. It also checks the newest version before its tag exists, so the release commit is
-checked before it is tagged. `release` and `build` keep every stable version `changelog.json` already records as
-written and derive only the new one, so an edit outlives later releases.
-
-Entries at or below `v0.8.96` are frozen: they predate the pipeline, live under the `<!-- changelog:frozen -->` marker
-in `CHANGELOG.md`, and are never regenerated.
-
-`verify` compares a version only when its tag is reachable from `HEAD`, because that is the same scope the builder walks
-(`git tag --merged`). A branch cut before the newest release cannot derive that version at all, so `verify` names it as
-skipped and moves on instead of reporting drift that does not exist.
-
-Prerelease tags (`v0.8.96-pre.N[+M]`) skip the release commit, and CI renders their notes with `build --unreleased`.
-They publish a GitHub release marked as a prerelease and never as latest, with the same files as a stable one, and the
-update check offers them only on the prerelease update channel. `build --unreleased` reads the
-version from `pubspec.yaml`, which the upload job has already set from the tag, and refuses to collect anything while
-`v<that version>` is tagged, so a prerelease tag must name the next, untagged `X.Y.Z`. The changelog builder walks
-stable tags only and ignores a `+M` tag.
-
-Once the release is up, `tool/publish.dart` posts its title and page to the Telegram channel, then deletes superseded
-prereleases of the same line: all but the newest two, and after a stable release every prerelease below it. It deletes
-the releases and their files but keeps the tags, since `tool/release.sh` numbers the next prerelease from them. Both
-take `--dry-run`, which prints the message or the releases it would delete:
-
-```bash
-dart tool/publish.dart --dry-run telegram v0.9.5-pre.1
-gh api --paginate 'repos/chen08209/FlClash/releases?per_page=100' | jq -s add > releases.json
-dart tool/publish.dart --dry-run prune v0.9.5-pre.1 --releases releases.json
-```
-
-The update channel in the general settings picks what the update check offers. Stable asks for `releases/latest`.
-Prerelease reads the release list and takes the highest version among stable and prerelease releases of the app's line,
+The app checks the releases of `repository` in `lib/common/constant.dart`, and the update channel in the general
+settings picks what it offers. Stable asks for `releases/latest`.
+Prerelease reads the release list and takes the highest version among stable and prerelease releases,
 counting only releases whose checksum file is uploaded. Once the API's unauthenticated hourly quota is spent, it falls
 back to `releases.atom`, which is not counted but carries no notes and lists bare tags too, so a tag counts there only
 after a HEAD request finds its checksum file.
 
 ### Release File Names
 
-The site, the release notes, the Homebrew cask and the in-app updater each find a release's files by name, so a change
-to `releaseAssetName` or to the build matrix has to reach all of them:
+The in-app updater and the release notes find a release's files by name. `check` also reads upstream's site and Homebrew
+template, which stay in the tree unpublished, so a change to `releaseAssetName` or to the build matrix has to reach all
+of them:
 
 - `site/assets/app.js`: the ids in `buildsFor` and the checksum link.
 - `.github/release_template.md`: one link per file.
@@ -481,40 +410,12 @@ or its checksum file misstates an installer; the upload job runs it before it pu
 Released apps keep looking up the names they shipped with. When the updater cannot find its file, it opens the release
 page and says to download the update there.
 
-#### Backfilling Old Names By Hand
-
-Optional, after a stable release, and never in CI. Updaters of 0.9.3 and 0.9.4 ask for older names; without these
-copies their users see "Update failed" and download the update from the release page instead. 0.9.3 fetches
-`FlClash-<v>-android-{arm64-v8a,armeabi-v7a,x86_64}.apk` and the Windows installers under their current names, all
-listed in `SHA256SUMS`; 0.9.4 fetches `FlClash-dev-<v>-*` names listed in `FlClash-dev-<v>-SHA256SUMS`. Releases up to
-0.9.2 only open the release page.
-
-```bash
-v=0.9.5
-cd "$(mktemp -d)"
-gh release download "v$v" -R chen08209/FlClash \
-  -p "FlClash-$v-android-arm64.apk" -p "FlClash-$v-android-armv7.apk" -p "FlClash-$v-android-amd64.apk" \
-  -p "FlClash-$v-windows-amd64-setup.exe" -p "FlClash-$v-windows-arm64-setup.exe"
-cp "FlClash-$v-android-arm64.apk" "FlClash-$v-android-arm64-v8a.apk"
-cp "FlClash-$v-android-armv7.apk" "FlClash-$v-android-armeabi-v7a.apk"
-cp "FlClash-$v-android-amd64.apk" "FlClash-$v-android-x86_64.apk"
-shasum -a 256 "FlClash-$v-android-arm64-v8a.apk" "FlClash-$v-android-armeabi-v7a.apk" \
-  "FlClash-$v-android-x86_64.apk" "FlClash-$v-windows-amd64-setup.exe" \
-  "FlClash-$v-windows-arm64-setup.exe" > SHA256SUMS
-for f in android-arm64.apk android-armv7.apk android-amd64.apk windows-amd64-setup.exe windows-arm64-setup.exe; do
-  cp "FlClash-$v-$f" "FlClash-dev-$v-$f"
-done
-shasum -a 256 "FlClash-dev-$v-android-arm64.apk" "FlClash-dev-$v-android-armv7.apk" \
-  "FlClash-dev-$v-android-amd64.apk" "FlClash-dev-$v-windows-amd64-setup.exe" \
-  "FlClash-dev-$v-windows-arm64-setup.exe" > "FlClash-dev-$v-SHA256SUMS"
-gh release upload "v$v" -R chen08209/FlClash \
-  "FlClash-$v-android-arm64-v8a.apk" "FlClash-$v-android-armeabi-v7a.apk" "FlClash-$v-android-x86_64.apk" \
-  SHA256SUMS "FlClash-dev-$v"-*
-```
-
 ### Website
 
-`site/` is the GitHub Pages site: a static page that renders `CHANGELOG.md` and the download links in the browser, and
+The fork does not publish `site/`, upstream's GitHub Pages site: both jobs of `.github/workflows/pages.yaml` run only in
+`chen08209/FlClash`. It stays in the tree because the release check and the tests named below read its files.
+
+The site is a static page that renders `CHANGELOG.md` and the download links in the browser, and
 works as is for local previews. `tool/build_site.sh [dir]` assembles it with the preview images, the app icon,
 `CHANGELOG.md` read at the latest release tag, and a `release.json` of asset names, sizes and digests fetched through
 `gh`. Without `gh` access the page falls back to the newest version in `CHANGELOG.md` and lists the files without sizes.
@@ -561,23 +462,20 @@ under the copy, and the heads show as usual. `site/assets/scene.js` drives all o
 timelines stuttered in Android WebView; the emblem starts on `#spot` in the hero and docks where its CSS box is, and
 `data-part` on the root tells the stylesheet which section the column names.
 
-`.github/workflows/pages.yaml` deploys it after every successful stable tag build and on pushes to `main` that touch the
-site, in the public repository only; its Pages source has to be set to GitHub Actions once. The file names come from the
-release matrix in `build.yaml`, so a renamed artifact needs the same change in `buildsFor` in `site/assets/app.js`.
-
 ## Verify
 
-In the public repository every branch push runs the `dart` job; in the private
-`origin` every check job runs only when started by hand (`workflow_dispatch`).
+Every branch push to `origin` runs the check jobs, and so does starting `build` by hand on a branch. When a push starts
+no run, see Fork CI differences in [AGENTS.md](../AGENTS.md#fork-ci-differences).
 The `dart` job performs these root-package checks in order:
 
 ```bash
 bash tool/hooks/test.sh
+bash .github/scripts/generate_release_notes_test.sh
+bash .github/scripts/render_release_template_test.sh
 flutter pub get
 dart format --output=none --set-exit-if-changed lib test tool plugins
 flutter analyze --no-fatal-infos
 bash tool/strip_check.sh              # make strip-check
-dart run tool/changelog.dart verify   # main and tags only
 dart run tool/test.dart -- --reporter expanded --coverage
 dart run tool/check_coverage.dart coverage/lcov.info 75
 ```
@@ -591,14 +489,14 @@ Release builds run only for `v*` tag pushes; pull requests trigger nothing.
 Root analysis excludes `plugins/**`, and root tests do not discover nested
 plugin packages, so parallel jobs validate the rest from their own package
 directories: `plugins` (local Flutter packages and the setup build tool), `go`
-(the Core wrapper, plus a vet of the Android files), `android` (JVM unit tests
+(the Core wrapper and the core's `tunnel` package, plus a vet of the Android files), `android` (JVM unit tests
 for `:common`, `:service` and `:app`, with the Flutter compile tasks excluded
 and the gomobile AAR built for one ABI), `rust` (both crates), and a
 Windows runner for the helper's `windows-service` feature. On branch pushes a
 `desktop` job also compiles a debug build per desktop platform; a tag skips it,
-since its release matrix compiles the same native code. Release builds run only
-in the public repository and start alongside the checks; `upload` publishes
-only once every build and every check job passes.
+since its release matrix compiles the same native code. A tag's release builds
+start once every check job has passed, and `upload` publishes once every build
+has.
 
 `bash tool/check_plugins.sh` is that plugin gate, and CI runs the same script.
 It discovers every `plugins/*/pubspec.yaml`, analyzes each package, and runs
@@ -609,14 +507,15 @@ plugin package needs no workflow edit.
 
 A run restores only cache entries saved on its own branch or tag, or on the default branch (`main`), and the
 repository holds 10 GB before evicting the least recently used entries. Every release is a new tag that no later run
-reads from, so `BRANCH_CACHE` turns caching off in tag runs, whose entries would evict what `dev` saved. Release
-builds therefore start cold; branch runs, chiefly `dev`, keep the caches.
+reads from, so `BRANCH_CACHE` turns caching off in tag runs, whose entries would evict what the development branch
+saved. Release builds therefore start cold; branch runs keep the caches.
 
 - setup-go keys its entry on the `cache-dependency-path` files alone and saves only on a miss, so jobs listing the
   same files share one entry holding the build cache of whichever finished first. `desktop` and `android` each add
   the file that drives their Core build to get an entry of their own.
-- setup-gradle writes only on the default branch unless told otherwise, so `android` lets `dev` write as well. Its
-  entries are keyed by job, which is one more reason the release build gains nothing from caching.
+- setup-gradle writes only on the default branch unless told otherwise. `cache-read-only` in `android` names the
+  branches that may write, and a development branch it does not name starts Gradle cold every time. Its entries are
+  keyed by job, which is one more reason the release build gains nothing from caching.
 
 ## Worktree Tooling
 

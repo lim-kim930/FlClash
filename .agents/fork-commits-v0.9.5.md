@@ -119,4 +119,6 @@ The Core moved from `38faa110` to `3b2d12ae`, both based on mihomo v1.19.34. It
 drops files nothing calls, file-name checks that repeated a case-insensitive
 match, and `ResolveRoute`, whose only caller now uses `MatchRoute`. It lives in
 `lim-kim930/mihomo`, a direct fork of `MetaCubeX/mihomo`, which replaces the
-earlier Core fork, now deleted.
+earlier Core fork, now deleted. The next commits moved it to `42d4ce1f` on
+mihomo v1.19.35, which already has the msftncsi spelling fix, and its checkout
+to `core/mihomo`.
