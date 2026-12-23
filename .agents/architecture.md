@@ -492,7 +492,7 @@ force or is being asked again. The mechanism has three parts.
   carries the counters it started under and its hits: each host it dialed, the proxy it was pinned to, and the exit
   it left through, read off the tracked chain or, for a connection that never reached the tracker, matched again.
   An exit is the last hop with its server address, or a load balancer, which spreads connections without the route
-  moving. `checkRoutes` matches those hosts again through `tunnel.ResolveRoute`, a fork patch that runs the rules
+  moving. `checkRoutes` matches those hosts again through `tunnel.MatchRoute`, a fork patch that runs the rules
   without dialing, and reports per answer whether every exit held. `routeChanged` publishes the counters whenever
   they differ from the last read, and with them `running`: whether the listeners were up as of the last reset. It
   is read only as the epoch moves, so the host never pairs it with an epoch from before a start or a stop

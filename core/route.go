@@ -242,7 +242,7 @@ func resolveExit(host string, proxyName string) string {
 	if err != nil {
 		return ""
 	}
-	proxy, err := tunnel.ResolveRoute(metadata)
+	proxy, _, err := tunnel.MatchRoute(metadata)
 	if err != nil {
 		return ""
 	}
