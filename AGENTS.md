@@ -207,9 +207,9 @@ snapshot with the same 16 reported locations. The provider-path test also
 remains identical to upstream. Temporary local copies with normalized paths
 pass these checks; preserve the CI tests and do not exempt unrelated failures.
 
-With `core.autocrlf` on, the sources check out with CRLF, and `test/tool/{site_palette,site_shapes}_test.dart` and the
-five `proxy fields follow the option structs of the core` cases in `test/providers/custom_state_test.dart` fail. They
-pass in a clone made with `git -c core.autocrlf=false clone --recurse-submodules`.
+With `core.autocrlf` on, the sources check out with CRLF, and the five `proxy fields follow the option structs of the
+core` cases in `test/providers/custom_state_test.dart` fail. They pass in a clone made with
+`git -c core.autocrlf=false clone --recurse-submodules`.
 
 `test/common/{link_receiver,macos_update,window}_test.dart` also fail on a Windows host, whatever the line endings. CI's
 Linux run decides them.

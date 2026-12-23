@@ -369,13 +369,10 @@ after a HEAD request finds its checksum file.
 
 ### Release File Names
 
-The in-app updater and the release notes find a release's files by name. `check` also reads upstream's site and Homebrew
-template, which stay in the tree unpublished, so a change to `releaseAssetName` or to the build matrix has to reach all
-of them:
+The in-app updater and the release notes find a release's files by name, so a change to `releaseAssetName` or to the
+build matrix has to reach both:
 
-- `site/assets/app.js`: the ids in `buildsFor` and the checksum link.
 - `.github/release_template.md`: one link per file.
-- `.github/homebrew_cask_template.rb`: the disk image url.
 - `selfUpdateAssetFor` in `lib/common/release_asset.dart`: the APKs, Windows installers and macOS disk images the
   updater downloads and verifies against `FlClash-<version>-SHA256SUMS`.
 
@@ -384,58 +381,6 @@ or its checksum file misstates an installer; the upload job runs it before it pu
 `test/tool/release_contract_test.dart` runs it against the names the packager plans for every row of the build matrix.
 Released apps keep looking up the names they shipped with. When the updater cannot find its file, it opens the release
 page and says to download the update there.
-
-### Website
-
-The fork does not publish `site/`, upstream's GitHub Pages site: both jobs of `.github/workflows/pages.yaml` run only in
-`chen08209/FlClash`. It stays in the tree because the release check and the tests named below read its files.
-
-The site is a static page that renders `CHANGELOG.md` and the download links in the browser, and
-works as is for local previews. `tool/build_site.sh [dir]` assembles it with the preview images, the app icon,
-`CHANGELOG.md` read at the latest release tag, and a `release.json` of asset names, sizes and digests fetched through
-`gh`. Without `gh` access the page falls back to the newest version in `CHANGELOG.md` and lists the files without sizes.
-It then runs `tool/render_site.mjs` (Node), which writes the English page and a `zh/` copy for search engines: page
-text, the first changelog releases, canonical and `hreflang` links, JSON-LD and `sitemap.xml`, all from the strings,
-changelog parser and release markup in `site/assets/shared.js`, plus the GitHub star count from `release.json` so the
-bar does not grow when the page loads. `SITE_URL` overrides the published URL these point at.
-On the built site each URL keeps its language: the bar shows both languages, the current one selected, and the other
-links to its page carrying the section in view, the chosen platform and the changelog search. Only the English root
-sends readers who chose or prefer Chinese on to `zh/`, unless its URL carries `?lang=en`: the English link on `zh/`
-carries it, so getting back to English never depends on browser storage. A project site cannot serve the `robots.txt`
-that would announce the sitemap, so submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools once.
-
-```bash
-tool/build_site.sh && python3 -m http.server -d build/site
-```
-
-The page's look is deliberate: flat colour, no glow, glass or soft shadow, and the app icon only in the nav and the
-favicon. The one blur is the floating bar's backdrop; the bar hides as the page scrolls down and comes back on the way
-up. Controls take Material 3 Expressive shapes: pill buttons whose corners tighten on press, connected button groups
-for the platform, the architecture, the bar's links and languages and the footer's links, the downloads and install
-tips as segmented lists. Archivo, Instrument Sans and Martian Mono are
-self-hosted in `site/assets/fonts/` under the OFL. There is no colour picker: the page steps through the app's theme
-colours (`defaultPrimaryColors` without graphite) as it scrolls, one per emblem shape, by setting `data-accent` on the
-root, and the palette tokens are registered `@property` colours so the change eases. Dark mode follows the system only.
-
-Colours are the app's, not tuned for the page: every token is a role of the vivid `seededColorScheme` of a
-`defaultPrimaryColors` seed, used as `.agents/surfaces.md` uses it: page, card and block levels instead of borders, the
-floating level for the bar and the next level up for the boxes in it, `primary` for the chosen tab, the main download
-and the emblem, `success`, `warning` and `error` for the changelog's kinds, and dividers in `onSurface` at 14%.
-`test/tool/site_palette_test.dart` fails when the palette in `site/assets/style.css` drifts from the app, and
-`flutter test --update-goldens test/tool/site_palette_test.dart` rewrites it.
-
-The hero's emblem is the dashboard's start button: a circle with play that morphs into the nine-sided cookie with pause,
-on the curves `_StartToggle` uses, and a click toggles it. Past the hero, every half screen of scroll morphs it one step
-further through a cycle of Compose's `MaterialShapes` (sunny, clover, burst, flower and the rest), springing past each
-shape on `easeOutBack` and turning a ninth of a turn per step. `site/assets/shapes.js` holds those morphs as cubic
-pairs; `test/tool/site_shapes_test.dart` builds them, with Compose's values for the shapes prism_ui lacks, fails when
-the file drifts, and `--update-goldens` rewrites it. On a wide screen the emblem grows on scroll, crosses to a sticky
-left column, and the downloads, hidden until then, blur in at the line the docked column starts on. The column shows the
-section's number in the emblem and its name and summary underneath, swapping with a fade-through as the changelog
-arrives; the right column's own section heads stay only for screen readers. Below 960 px the emblem stays in the hero,
-under the copy, and the heads show as usual. `site/assets/scene.js` drives all of it from script, as CSS scroll
-timelines stuttered in Android WebView; the emblem starts on `#spot` in the hero and docks where its CSS box is, and
-`data-part` on the root tells the stylesheet which section the column names.
 
 ## Verify
 

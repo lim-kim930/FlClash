@@ -7,38 +7,9 @@ import 'package:path/path.dart' as p;
 import 'manifest.dart';
 import 'steps.dart';
 
-const siteScript = 'site/assets/app.js';
 const releaseNotesTemplate = '.github/release_template.md';
-const homebrewCaskTemplate = '.github/homebrew_cask_template.rb';
 
 typedef ReleaseLookup = ({String reader, String name});
-
-const _desktopArches = ['amd64', 'arm64'];
-
-List<String> siteAssetNames(String script, String version) {
-  const naming = r'`FlClash-${release.version}-${id}`';
-  if (!script.contains(naming)) {
-    throw const PackageError(
-      '$siteScript no longer builds names as $naming; '
-      'teach tool/src/package/release_contract.dart its new form',
-    );
-  }
-  final ids = [
-    for (final match in RegExp(
-      r"\bid: (?:'([^']+)'|`([^`]+)`)",
-    ).allMatches(script))
-      match[1] ?? match[2]!,
-    for (final match in RegExp(
-      r"assetName\(release, '([^']+)'\)",
-    ).allMatches(script))
-      match[1]!,
-  ];
-  return [
-    for (final id in ids)
-      for (final expanded in _expandArch(id, r'${goArch(arch)}'))
-        'FlClash-$version-$expanded',
-  ];
-}
 
 List<String> releaseNotesAssetNames(String template, String version) {
   return [
@@ -51,25 +22,6 @@ List<String> releaseNotesAssetNames(String template, String version) {
             .replaceAll('VERSION', version),
         releaseNotesTemplate,
       ),
-  ];
-}
-
-List<String> homebrewAssetNames(String cask, String version) {
-  final url = RegExp(
-    r'url "[^"]*/releases/download/v#\{version\}/([^"]+)"',
-  ).firstMatch(cask);
-  final arches = RegExp(
-    r'arch arm: "([^"]+)", intel: "([^"]+)"',
-  ).firstMatch(cask);
-  if (url == null || arches == null) {
-    throw const PackageError(
-      '$homebrewCaskTemplate has no release url or arch line',
-    );
-  }
-  final name = url[1]!.replaceAll('#{version}', version);
-  return [
-    for (final arch in [arches[1]!, arches[2]!])
-      _placeholderFree(name.replaceAll('#{arch}', arch), homebrewCaskTemplate),
   ];
 }
 
@@ -93,15 +45,11 @@ List<ReleaseLookup> releaseLookups(String root, String version) {
   String read(String relative) =>
       File(p.join(root, relative)).readAsStringSync();
   return [
-    for (final name in siteAssetNames(read(siteScript), version))
-      (reader: siteScript, name: name),
     for (final name in releaseNotesAssetNames(
       read(releaseNotesTemplate),
       version,
     ))
       (reader: releaseNotesTemplate, name: name),
-    for (final name in homebrewAssetNames(read(homebrewCaskTemplate), version))
-      (reader: homebrewCaskTemplate, name: name),
     for (final name in [
       ...updaterAssetNames(version),
       releaseChecksumsName(version),
@@ -144,14 +92,6 @@ List<String> releaseContractFailures(String root, String directory) {
     }
   }
   return failures;
-}
-
-Iterable<String> _expandArch(String id, String placeholder) {
-  if (!id.contains(placeholder)) return [_placeholderFree(id, siteScript)];
-  return [
-    for (final arch in _desktopArches)
-      _placeholderFree(id.replaceAll(placeholder, arch), siteScript),
-  ];
 }
 
 String _placeholderFree(String name, String source) {

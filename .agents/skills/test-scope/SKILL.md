@@ -26,7 +26,6 @@ hooks off (Local preflight in `.agents/commands.md`). Builds and tests that load
 | `tool/` scripts, `Makefile` | `test/tool/` | host |
 | `tool/package.dart` and packaging config | `test/tool/`, a `DRY=1` package target; a real package | host; CI on a tag |
 | `tool/hooks/` | `make hooks-test` | host |
-| `site/` | `test/tool/site_palette_test.dart`, `test/tool/site_shapes_test.dart` | host |
 | `.github/scripts/` | the `*_test.sh` beside a script | host |
 | `.github/workflows/` | none locally; only a run proves it | CI |
 

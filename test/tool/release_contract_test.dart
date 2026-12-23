@@ -63,27 +63,6 @@ Future<void> _writeRelease(String directory) async {
 }
 
 void main() {
-  test('reads the names the site asks for from its script', () {
-    expect(siteAssetNames(_read(siteScript), _version), [
-      'FlClash-0.9.5-android-arm64.apk',
-      'FlClash-0.9.5-android-armv7.apk',
-      'FlClash-0.9.5-android-amd64.apk',
-      'FlClash-0.9.5-windows-amd64-setup.exe',
-      'FlClash-0.9.5-windows-arm64-setup.exe',
-      'FlClash-0.9.5-windows-amd64-portable.zip',
-      'FlClash-0.9.5-windows-arm64-portable.zip',
-      'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
-      'FlClash-0.9.5-linux-amd64.deb',
-      'FlClash-0.9.5-linux-arm64.deb',
-      'FlClash-0.9.5-linux-amd64.rpm',
-      'FlClash-0.9.5-linux-arm64.rpm',
-      'FlClash-0.9.5-linux-amd64.AppImage',
-      'FlClash-0.9.5-linux-arm64.AppImage',
-      'FlClash-0.9.5-SHA256SUMS',
-    ]);
-  });
-
   test('reads every link of the release notes template', () {
     final names = releaseNotesAssetNames(_read(releaseNotesTemplate), _version);
 
@@ -99,13 +78,6 @@ void main() {
         'FlClash-0.9.5-linux-arm64.rpm',
       ]),
     );
-  });
-
-  test('reads both disk images of the Homebrew cask', () {
-    expect(homebrewAssetNames(_read(homebrewCaskTemplate), _version), [
-      'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
-    ]);
   });
 
   test('lists each installer the updater downloads', () {
@@ -125,15 +97,8 @@ void main() {
 
   test('refuses a source that still holds a placeholder', () {
     expect(
-      () => siteAssetNames(
-        _read(siteScript).replaceFirst('macos-arm64.dmg', r'macos-${arch}.dmg'),
-        _version,
-      ),
-      throwsA(isA<PackageError>()),
-    );
-    expect(
-      () => homebrewAssetNames(
-        _read(homebrewCaskTemplate).replaceFirst('FlClash-', 'FlClash-LINE-'),
+      () => releaseNotesAssetNames(
+        _read(releaseNotesTemplate).replaceFirst('FlClash-', 'FlClash-LINE-'),
         _version,
       ),
       throwsA(isA<PackageError>()),
@@ -160,7 +125,6 @@ void main() {
 
       const missing = 'FlClash-0.9.5-windows-arm64-setup.exe, which is missing';
       expect(releaseContractFailures(Directory.current.path, temp.path), [
-        '$siteScript looks for $missing',
         '$releaseNotesTemplate looks for $missing',
         'in-app updater looks for $missing',
       ]);

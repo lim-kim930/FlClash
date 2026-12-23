@@ -17,7 +17,7 @@ PACKAGE_FLAGS = $(if $(ARCH),--arch $(ARCH)) $(if $(FORM),--targets $(FORM)) \
 	$(if $(filter 1,$(DRY)),--dry-run) $(if $(APP_ENV),--env $(APP_ENV)) $(if $(TAG),--tag $(TAG)) $(ARGS)
 
 .PHONY: help setup submodules pub-get doctor hooks worktrees \
-	gen gen-watch l10n status-icons frb site \
+	gen gen-watch l10n status-icons frb \
 	fmt fmt-check analyze test coverage lint hooks-test plugins-check setup-hooks-test \
 	rust-check check \
 	core-check core-test \
@@ -66,9 +66,6 @@ status-icons: ## Regenerate the tray icons
 
 frb: ## Regenerate the flutter_rust_bridge bindings of plugins/rust_api
 	cd plugins/rust_api && flutter_rust_bridge_codegen generate
-
-site: ## Build the website into build/site
-	bash tool/build_site.sh
 
 ##@ Check
 
