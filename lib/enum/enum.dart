@@ -135,7 +135,6 @@ enum RecordTone { neutral, success, warning, error }
 enum RecordFacetKind {
   network,
   rule,
-  mitm,
   app,
   proxy,
   level,
@@ -867,7 +866,7 @@ enum UpdateChannel { stable, pre }
 
 enum LiquidGlassMode { none, standard, ultra }
 
-enum Language { yaml, javaScript, json, ini, xml, text }
+enum Language { yaml, javaScript, json, text }
 
 enum ScrollPositionCacheKey { proxiesTabList }
 
@@ -882,33 +881,7 @@ enum LoadingTag {
   access,
   proxies,
   checkUpdate,
-  mitm,
 }
-
-/// The lists of `Mitm`, named by the Core's JSON keys.
-enum MitmList {
-  hostname('hostname'),
-  urlRewrite('url-rewrite'),
-  headerRewrite('header-rewrite'),
-  bodyRewrite('body-rewrite'),
-  mapLocal('map-local'),
-  requestBodyMock('request-body-mock'),
-  clientSourceAddress('client-source-address'),
-  skipVerifyHostname('skip-server-cert-verify-hostname'),
-  script('script');
-
-  final String key;
-
-  const MitmList(this.key);
-}
-
-enum MitmTrust { notGenerated, notInstalled, untrusted, ready }
-
-enum MitmInstallOutcome { installed, untilReboot, prompted, saved }
-
-/// [userStore]: only the user can take it out, in Android's settings.
-/// [needsRoot]: Android's system store holds it and su was unavailable.
-enum MitmRemoveOutcome { removed, userStore, needsRoot, failed }
 
 enum CoreStatus { connecting, connected, disconnected }
 

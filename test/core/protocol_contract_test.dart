@@ -135,64 +135,6 @@ class _RecordingCoreHandler extends CoreHandlerInterface {
       CoreMethod.proxyValidate || CoreMethod.filterValidate => [
         {'index': 1, 'message': 'missing closing )'},
       ],
-      CoreMethod.mitmValidate => {
-        'url-rewrite': [
-          {'index': 1, 'message': 'unknown type "x"'},
-        ],
-      },
-      CoreMethod.mitmCertificate => {
-        'pem': '-----BEGIN CERTIFICATE-----',
-        'fingerprint': 'AB:CD',
-        'subject': 'FlClash CA 0000ABCD',
-        'not-before': '2026-10-20T00:00:00Z',
-        'not-after': '2036-10-22T00:00:00Z',
-      },
-      CoreMethod.mitmIssueCertificate => '-----BEGIN CERTIFICATE-----',
-      CoreMethod.mitmExchanges => {
-        'capturing': true,
-        'since': '2026-10-28T00:00:00Z',
-        'exchanges': [
-          {
-            'id': 7,
-            'start': '2026-10-28T00:00:01Z',
-            'pending': true,
-            'duration': 12,
-            'method': 'GET',
-            'url': 'https://a.test/x',
-            'status': 0,
-            'request-size': 0,
-            'response-size': 0,
-          },
-        ],
-      },
-      CoreMethod.mitmQuery => {
-        'capturing': true,
-        'version': 9,
-        'oldest': 3,
-        'held': 2,
-        'matched': 2,
-        'exchanges': [
-          {
-            'id': 8,
-            'start': '2026-10-28T00:00:02Z',
-            'duration': 30,
-            'method': 'POST',
-            'url': 'https://a.test/x?y=1',
-            'status': 502,
-            'request-size': 10,
-            'response-size': 20,
-            'host': 'a.test',
-            'path': '/x?y=1',
-            'content-type': 'application/json',
-            'status-class': '5xx',
-            'kind': 'json',
-            'rewritten': true,
-            'connection-id': 41,
-            'app': {'process': 'curl', 'process-path': '/usr/bin/curl'},
-          },
-        ],
-        'next': 8,
-      },
       CoreMethod.routeWatch => {
         'core-epoch': 1,
         'route-version': 0,
@@ -355,7 +297,6 @@ void main() {
         'test-url': 'test',
         'skip-cert-verify': false,
         'delay-test-timeout': defaultDelayTestTimeout,
-        'mitm-capture': false,
       },
     });
     expect(handler.calls[CoreMethod.routeWatch], {'watch': true});
@@ -396,81 +337,6 @@ void main() {
     });
     expect(filters, {1: 'missing closing )'});
     expect(proxies, {1: 'missing closing )'});
-  });
-
-  test('validateMitm sends the section and reads issues by list', () async {
-    final handler = _RecordingCoreHandler();
-    const rules = MitmRules(urlRewrite: ['^a _ reject', '^b c x']);
-
-    final issues = await handler.validateMitm(rules);
-
-    expect(handler.calls[CoreMethod.mitmValidate], rules.toJson());
-    expect(issues, {
-      MitmList.urlRewrite: {1: 'unknown type "x"'},
-    });
-  });
-
-  test('captured requests are listed by connection and read by id', () async {
-    final handler = _RecordingCoreHandler();
-
-    final list = await handler.getMitmExchanges('connection-1');
-    final cleared = await handler.getMitmExchange(7);
-
-    expect(handler.calls[CoreMethod.mitmExchanges], {'id': 'connection-1'});
-    expect(handler.calls[CoreMethod.mitmExchange], {'id': 7});
-    expect(list.capturing, isTrue);
-    expect(list.since, DateTime.utc(2026, 10, 28));
-    expect(list.exchanges.single.pending, isTrue);
-    expect(cleared, isNull);
-  });
-
-  test('every connection\'s requests are read a page at a time in the '
-      'shape Concord answers', () async {
-    final handler = _RecordingCoreHandler();
-
-    final page = await handler.queryMitmExchanges(before: 20, limit: 64);
-
-    expect(handler.calls[CoreMethod.mitmQuery], {'before': 20, 'limit': 64});
-    expect(page.version, 9);
-    expect(page.oldest, 3);
-    expect(page.next, 8);
-    final exchange = page.exchanges.single;
-    expect(exchange.path, '/x?y=1');
-    expect(exchange.statusClass, '5xx');
-    expect(exchange.kind, 'json');
-    expect(exchange.rewritten, isTrue);
-    expect(exchange.connectionId, '41');
-    expect(exchange.app?.processPath, '/usr/bin/curl');
-  });
-
-  test('the MITM certificate is read, and a missing answer fails', () async {
-    final handler = _RecordingCoreHandler();
-
-    final certificate = await handler.getMitmCertificate();
-
-    expect(certificate?.subject, 'FlClash CA 0000ABCD');
-    expect(certificate?.notAfter, DateTime.utc(2036, 10, 22));
-    await expectLater(
-      handler.generateMitmCertificate(),
-      throwsA(
-        isA<CoreMethodException>().having(
-          (error) => error.code,
-          'code',
-          'empty_result',
-        ),
-      ),
-    );
-  });
-
-  test('a check leaf is signed for the host it names', () async {
-    final handler = _RecordingCoreHandler();
-
-    final pem = await handler.issueMitmCertificate('check.invalid');
-
-    expect(pem, '-----BEGIN CERTIFICATE-----');
-    expect(handler.calls[CoreMethod.mitmIssueCertificate], {
-      'host': 'check.invalid',
-    });
   });
 
   test('a command answers nothing and a query answers its result', () async {

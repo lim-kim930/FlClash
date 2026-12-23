@@ -26,8 +26,6 @@ List<PopupMenuItem> trackerInfoMenuItems(
   final close = onClose ?? menuActions?.close;
   final onlyApp = menuActions?.onlyApp;
   final hideHost = menuActions?.hideHost;
-  // The row that opened the menu can leave the list before its sheet opens.
-  final formHost = Navigator.of(context).overlay!.context;
   return [
     if (close != null && trackerInfo.isActive)
       PopupMenuItem(
@@ -63,18 +61,6 @@ List<PopupMenuItem> trackerInfoMenuItems(
             ? const PopupMenuSection()
             : null,
         onPressed: () => hideHost(trackerInfo),
-      ),
-    if (rsFeature && metadata.mitm)
-      PopupMenuItem(
-        glyph: AppGlyphs.eye,
-        label: appLocalizations.viewHttp,
-        section: const PopupMenuSection(),
-        onPressed: () => showTrackerInfoDetail(
-          formHost,
-          trackerInfo,
-          appLocalizations.details(appLocalizations.connection),
-          opensRequests: true,
-        ),
       ),
   ];
 }

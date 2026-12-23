@@ -171,11 +171,7 @@ class Dialogs {
     );
   }
 
-  Future<String?> showUrlInput({
-    required String title,
-    String value = '',
-    bool Function(String value)? accepts,
-  }) {
+  Future<String?> showUrlInput({required String title, String value = ''}) {
     final appLocalizations = currentAppLocalizations;
     return showCommonDialog<String>(
       child: InputDialog(
@@ -187,7 +183,7 @@ class Dialogs {
           if (value == null || value.isEmpty) {
             return appLocalizations.emptyTip(appLocalizations.value);
           }
-          if (!(accepts?.call(value) ?? value.isUrl)) {
+          if (!value.isUrl) {
             return appLocalizations.urlTip(appLocalizations.value);
           }
           return null;

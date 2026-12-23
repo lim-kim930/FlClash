@@ -29,18 +29,16 @@ class RuleItem extends StatelessWidget {
   final bool isSelected;
   final bool isEditing;
   final Rule rule;
-
-  /// Without it the row has no selection checkbox.
-  final void Function()? onSelected;
-  final void Function(Rule rule)? onEdit;
+  final void Function() onSelected;
+  final void Function(Rule rule) onEdit;
   final String? Function(Rule rule)? invalidMessageOf;
 
   const RuleItem({
     super.key,
-    this.isSelected = false,
+    required this.isSelected,
     required this.rule,
-    this.onSelected,
-    this.onEdit,
+    required this.onSelected,
+    required this.onEdit,
     this.invalidMessageOf,
     this.isEditing = false,
   });
@@ -158,17 +156,6 @@ class RuleItem extends StatelessWidget {
         },
       ),
     );
-    final onSelected = this.onSelected;
-    final onEdit = this.onEdit;
-    if (onSelected == null) {
-      return DecorationListItem(
-        minVerticalPadding: 0,
-        horizontalTitleGap: 0,
-        invalid: invalid,
-        title: title,
-        onPressed: onEdit == null ? null : () => onEdit(rule),
-      );
-    }
     return SelectedDecorationListItem(
       minVerticalPadding: 0,
       isSelected: isSelected,
@@ -180,7 +167,7 @@ class RuleItem extends StatelessWidget {
       },
       title: title,
       onPressed: () {
-        onEdit?.call(rule);
+        onEdit(rule);
       },
     );
   }

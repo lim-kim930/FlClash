@@ -7,11 +7,9 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/mitm_module.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:path/path.dart' show join;
 
 part 'clash_providers.dart';
 part 'converter.dart';
@@ -21,7 +19,6 @@ part 'generated/database.g.dart';
 part 'groups.dart';
 part 'icons.dart';
 part 'ip_qualities.dart';
-part 'mitm_modules.dart';
 part 'profiles.dart';
 part 'rules.dart';
 part 'scripts.dart';
@@ -39,7 +36,6 @@ part 'scripts.dart';
     CustomProxies,
     ProxyDialers,
     IpQualities,
-    MitmModules,
   ],
   daos: [
     ProfilesDao,
@@ -52,7 +48,6 @@ part 'scripts.dart';
     CustomProxiesDao,
     ProxyDialersDao,
     IpQualitiesDao,
-    MitmModulesDao,
   ],
 )
 class Database extends _$Database {
@@ -221,17 +216,7 @@ class Database extends _$Database {
         if (from < 21) {
           await _createTableIfMissing(m, ipQualities);
         }
-        if (from < 22) {
-          await _createTableIfMissing(m, mitmModules);
-        }
-        if (from < 23) {
-          await m.alterTable(
-            TableMigration(
-              mitmModules,
-              newColumns: [mitmModules.asksConsent, mitmModules.accepted],
-            ),
-          );
-        }
+        // v22, v23 and v26 built mitm_modules, which nothing reads any more.
         if (from < 24) {
           await _mergeExtendModes();
         }
@@ -239,12 +224,6 @@ class Database extends _$Database {
           await _addColumnIfMissing(m, rules, rules.customExit);
           await _addColumnIfMissing(m, profiles, profiles.exitTargets);
           await _matchTargetToExit();
-        }
-        if (from < 26) {
-          // v23 rebuilds the table with both columns; v26 adds what is missing.
-          await _addColumnIfMissing(m, mitmModules, mitmModules.asksConsent);
-          await _addColumnIfMissing(m, mitmModules, mitmModules.accepted);
-          await _recordMitmConsent();
         }
       }),
       beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
@@ -305,39 +284,6 @@ class Database extends _$Database {
       'UPDATE profiles SET extend_type = '
       "CASE WHEN script_id IS NULL THEN 'standard' ELSE 'script' END",
     );
-  }
-
-  Future<void> _recordMitmConsent() async {
-    final rows = await select(mitmModules).get();
-    if (rows.isEmpty) {
-      return;
-    }
-    final directory = await appPath.mitmModulesDirPath;
-    for (final row in rows) {
-      final fileAsks = await _fileAsksConsent(directory, row);
-      bool? accepted = row.enabled ? null : false;
-      if (row.enabled && (row.scripts > 0 || fileAsks == true)) {
-        accepted = true;
-      }
-      await (update(mitmModules)..where((t) => t.id.equals(row.id))).write(
-        MitmModulesCompanion(
-          asksConsent: Value(fileAsks ?? true),
-          accepted: Value(accepted),
-        ),
-      );
-    }
-  }
-
-  Future<bool?> _fileAsksConsent(String directory, RawMitmModule row) async {
-    try {
-      final file = File(join(directory, row.toMitmModule().fileName));
-      return parseMitmModule(
-        await file.readAsString(),
-        values: row.arguments,
-      ).asksConsent;
-    } catch (_) {
-      return null;
-    }
   }
 
   Future<void> _matchTargetToExit() async {
@@ -608,7 +554,6 @@ class Database extends _$Database {
     List<ClashProvider> clashProviders = const [],
     List<CustomProxy> customProxies = const [],
     List<ProxyDialer> proxyDialers = const [],
-    List<MitmModule> mitmModules = const [],
     bool isOverride = false,
   }) async {
     if (profiles.isEmpty &&
@@ -618,8 +563,7 @@ class Database extends _$Database {
         proxyGroups.isEmpty &&
         clashProviders.isEmpty &&
         customProxies.isEmpty &&
-        proxyDialers.isEmpty &&
-        mitmModules.isEmpty) {
+        proxyDialers.isEmpty) {
       return;
     }
     await transaction(() async {
@@ -635,7 +579,6 @@ class Database extends _$Database {
           clashProvidersDao.setAllWithBatch(b, clashProviders);
           // Rewriting profiles or custom proxies cascades into these.
           proxyDialersDao.setAllWithBatch(b, proxyDialers);
-          mitmModulesDao.setAllWithBatch(b, mitmModules);
           return;
         }
         profilesDao.putAllWithBatch(
@@ -648,7 +591,6 @@ class Database extends _$Database {
         customProxiesDao.putAllWithBatch(b, customProxies);
         clashProvidersDao.putAllWithBatch(b, clashProviders);
         proxyDialersDao.putAllWithBatch(b, proxyDialers);
-        mitmModulesDao.putAllWithBatch(b, mitmModules);
       });
       await _purgeOrphans();
     });

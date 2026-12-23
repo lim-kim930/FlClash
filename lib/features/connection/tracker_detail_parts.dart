@@ -27,7 +27,6 @@ class TrackerRailRow extends StatelessWidget {
   final RailMark mark;
   final bool first;
   final bool last;
-  final VoidCallback? onPressed;
 
   const TrackerRailRow({
     super.key,
@@ -38,7 +37,6 @@ class TrackerRailRow extends StatelessWidget {
     this.mark = RailMark.step,
     this.first = false,
     this.last = false,
-    this.onPressed,
   });
 
   @override
@@ -46,11 +44,9 @@ class TrackerRailRow extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final subtitleStyle = context.listSubtitleStyle;
     final trailing = this.trailing;
-    final insets = context.listInsets;
-    final opens = onPressed != null;
     return CustomPaint(
       foregroundPainter: _RailPainter(
-        x: insets.leading + listLeadingSlotWidth / 2,
+        x: context.listInsets.leading + listLeadingSlotWidth / 2,
         subtitleLine:
             (subtitle.isEmpty
                 ? 0
@@ -72,8 +68,6 @@ class TrackerRailRow extends StatelessWidget {
       ),
       child: DecorationListItem(
         separated: false,
-        onPressed: onPressed,
-        contentPadding: opens ? ListItem.chevronPaddingOf(context) : null,
         leading: const SizedBox(width: listLeadingSlotWidth),
         title: Text(
           title,
@@ -91,18 +85,11 @@ class TrackerRailRow extends StatelessWidget {
                   underTitle: true,
                 ),
               ),
-        trailing: trailing == null && !opens
+        trailing: trailing == null
             ? null
             : DefaultTextStyle.merge(
                 style: subtitleStyle.toTabular,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
-                  children: [
-                    ?trailing,
-                    if (opens) const GlyphIcon(Glyphs.chevronForward),
-                  ],
-                ),
+                child: trailing,
               ),
       ),
     );

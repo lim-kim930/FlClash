@@ -18,39 +18,23 @@ EdgeInsets detailTabPaddingOf(BuildContext context) {
 
 class DetailTabs extends StatefulWidget {
   final List<(String label, WidgetBuilder builder)> tabs;
-  final int initialIndex;
 
   /// Stays above the control whichever tab shows.
   final Widget? header;
 
-  const DetailTabs({
-    super.key,
-    required this.tabs,
-    this.initialIndex = 0,
-    this.header,
-  });
-
-  /// Turns the [DetailTabs] around [context] to the tab at [index].
-  static void select(BuildContext context, int index) =>
-      context.findAncestorStateOfType<_DetailTabsState>()?._select(index);
+  const DetailTabs({super.key, required this.tabs, this.header});
 
   @override
   State<DetailTabs> createState() => _DetailTabsState();
 }
 
 class _DetailTabsState extends State<DetailTabs> {
-  late var _index = widget.initialIndex;
-
-  void _select(int index) => setState(() => _index = index);
+  var _index = 0;
 
   @override
   Widget build(BuildContext context) {
     final tabs = widget.tabs;
     final header = widget.header;
-    if (tabs.length == 1 && header == null) {
-      return tabs.single.$2(context);
-    }
-    final index = _index.clamp(0, tabs.length - 1);
     final margin = context.listInsets.margin;
     final compact = ViewScope.isMobileOf(context);
     final control = SegmentedControl<int>(
@@ -59,8 +43,8 @@ class _DetailTabsState extends State<DetailTabs> {
       segments: [
         for (final (index, (label, _)) in tabs.indexed) (index, label),
       ],
-      value: index,
-      onChanged: _select,
+      value: _index,
+      onChanged: (index) => setState(() => _index = index),
     );
     return Padding(
       padding: EdgeInsets.only(top: context.contentTopPadding),
@@ -100,8 +84,8 @@ class _DetailTabsState extends State<DetailTabs> {
                   child: ClipRect(
                     clipper: const _BelowClearance(),
                     child: KeyedSubtree(
-                      key: ValueKey(index),
-                      child: Builder(builder: tabs[index].$2),
+                      key: ValueKey(_index),
+                      child: Builder(builder: tabs[_index].$2),
                     ),
                   ),
                 ),

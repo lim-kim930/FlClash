@@ -40,22 +40,19 @@ class TrackerSelection extends InheritedWidget {
 void showTrackerInfoDetail(
   BuildContext context,
   TrackerInfo trackerInfo,
-  String title, {
-  bool opensRequests = false,
-}) {
+  String title,
+) {
   // A connection cleared from the log keeps the state it was last seen in.
   var current = trackerInfo;
   final actions = TrackerMenuScope.of(context);
   showNestedSheet<void>(
     context,
-    builder: (_) => TrackerMenuScope(
+    builder: (context) => TrackerMenuScope(
       actions: actions ?? const TrackerMenuActions(),
       child: DetailSheet(
         title: title,
-        menu: Consumer(
-          builder: (context, ref, _) => DetailMenuButton(
-            items: () => trackerDetailMenuItems(context, ref, current),
-          ),
+        menu: DetailMenuButton(
+          items: () => trackerDetailMenuItems(context, current),
         ),
         child: TrackerClock(
           child: Consumer(
@@ -67,7 +64,6 @@ void showTrackerInfoDetail(
                   current;
               return TrackerInfoDetailView(
                 trackerInfo: current,
-                opensRequests: opensRequests,
                 header: TrackerInfoHeader(
                   trackerInfo: current,
                   showsMenu: false,
@@ -175,7 +171,7 @@ class _TrackerSelectedState extends State<TrackerSelected> {
   Widget build(BuildContext context) => widget.builder(context, _isSelected);
 }
 
-class TrackerInfoHeader extends ConsumerWidget {
+class TrackerInfoHeader extends StatelessWidget {
   final TrackerInfo trackerInfo;
 
   /// Off where a sheet's bar holds the menu.
@@ -188,7 +184,7 @@ class TrackerInfoHeader extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final close = TrackerMenuScope.of(context)?.close;
     return DetailHeader(
@@ -223,7 +219,7 @@ class TrackerInfoHeader extends ConsumerWidget {
           ),
         if (showsMenu)
           DetailMenuButton(
-            items: () => trackerDetailMenuItems(context, ref, trackerInfo),
+            items: () => trackerDetailMenuItems(context, trackerInfo),
           ),
       ],
     );
@@ -276,12 +272,10 @@ class TrackerSelectedDetail extends StatelessWidget {
     );
   }
 
-  Widget _detail(TrackerInfo trackerInfo) => DetailPane(
+  Widget _detail(TrackerInfo trackerInfo) => TrackerInfoDetailView(
     key: ValueKey(trackerInfo.id),
-    child: TrackerInfoDetailView(
-      trackerInfo: trackerInfo,
-      header: TrackerInfoHeader(trackerInfo: trackerInfo),
-    ),
+    trackerInfo: trackerInfo,
+    header: TrackerInfoHeader(trackerInfo: trackerInfo),
   );
 }
 

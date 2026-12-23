@@ -108,8 +108,6 @@ abstract class Metadata with _$Metadata {
     @Default('') String sourceIPASN,
     @Default('') String specialRules,
     @Default('') String specialProxy,
-    @Default(false) bool mitm,
-    @Default(false) bool mitmRefused,
   }) = _Metadata;
 
   factory Metadata.fromJson(Map<String, Object?> json) =>
@@ -140,7 +138,6 @@ abstract class ConnectionTiming with _$ConnectionTiming {
     int? connected,
     int? tls,
     int? dialEnd,
-    int? decrypted,
   }) = _ConnectionTiming;
 
   factory ConnectionTiming.fromJson(Map<String, Object?> json) =>
@@ -342,7 +339,6 @@ final trackerInfoFacets = <RecordFacet<TrackerInfo>>[
           : trackerRuleText(currentAppLocalizations, info),
     ],
   ),
-  RecordFacet(RecordFacetKind.mitm, (info) => [if (info.metadata.mitm) 'MITM']),
   RecordFacet(RecordFacetKind.app, (info) => [info.metadata.process]),
   RecordFacet(RecordFacetKind.proxy, (info) => info.chains),
 ];
@@ -857,47 +853,6 @@ extension ScriptExt on Script {
     final response = await request.getTextResponseForUrl(url!);
     return save(response.data ?? '');
   }
-}
-
-@freezed
-abstract class MitmModule with _$MitmModule {
-  const factory MitmModule({
-    required int id,
-    required String name,
-    @Default('') String description,
-    String? url,
-    @Default(true) bool enabled,
-    int? order,
-    @Default({}) Map<String, String> arguments,
-    @Default({}) Map<String, String> resources,
-    String? system,
-
-    /// Its scripts FlClash runs, which turning it on asks about first.
-    @Default(0) int scripts,
-
-    /// Network changes, skipped verification or limited clients, which
-    /// turning it on also asks about.
-    @Default(false) bool asksConsent,
-
-    /// The user's answer to what turning it on asks about: once agreed, its
-    /// updates bring new scripts without asking; false once they declined or
-    /// turned it off. Null until asked, and again once an update turns it off
-    /// for something it was never agreed to.
-    bool? accepted,
-    required DateTime lastUpdateTime,
-  }) = _MitmModule;
-}
-
-extension MitmModuleExt on MitmModule {
-  bool get isRemote => url != null;
-
-  String get fileName => '$id.txt';
-
-  String get updatingKey => 'mitm_module_$id';
-
-  bool get asksBeforeTurningOn => scripts > 0 || asksConsent;
-
-  bool get awaitsConsent => !enabled && accepted == null && asksBeforeTurningOn;
 }
 
 @freezed

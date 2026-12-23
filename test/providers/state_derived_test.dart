@@ -2,14 +2,12 @@ import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/common/cidr.dart';
 import 'package:fl_clash/common/constant.dart';
-import 'package:fl_clash/common/mitm_network.dart';
 import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
-import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:flutter/widgets.dart';
@@ -397,8 +395,8 @@ void main() {
     expect(container.read(navigationStateProvider).currentIndex, 0);
   });
 
-  test('requests joins the mobile bar only while HTTP is captured, and '
-      'stays in the desktop sidebar either way', () {
+  test('requests stays in the tools list on mobile and in the desktop '
+      'sidebar', () {
     container
         .read(currentPageLabelProvider.notifier)
         .toPage(PageLabel.requests);
@@ -413,40 +411,18 @@ void main() {
         item.label,
     ];
 
-    for (final enable in [false, true]) {
-      for (final capture in [false, true]) {
-        container
-            .read(patchClashConfigProvider.notifier)
-            .update(
-              (state) => state.copyWith(
-                mitm: state.mitm.copyWith(enable: enable, capture: capture),
-              ),
-            );
-        final reason = 'decrypting: $enable, capturing: $capture';
-        final joinsBar = rsFeature && enable && capture;
+    container
+        .read(viewSizeProvider.notifier)
+        .update((_) => Size(maxMobileWidth.toDouble(), 800));
+    expect(bar(), isNot(contains(PageLabel.requests)));
+    expect(tools(), contains(PageLabel.requests));
+    expect(container.read(shownPageLabelProvider), bar().first);
 
-        container
-            .read(viewSizeProvider.notifier)
-            .update((_) => Size(maxMobileWidth.toDouble(), 800));
-        expect(bar().contains(PageLabel.requests), joinsBar, reason: reason);
-        expect(tools().contains(PageLabel.requests), !joinsBar, reason: reason);
-        expect(
-          container.read(shownPageLabelProvider),
-          joinsBar ? PageLabel.requests : bar().first,
-          reason: reason,
-        );
-
-        container
-            .read(viewSizeProvider.notifier)
-            .update((_) => const Size(1200, 800));
-        expect(bar(), contains(PageLabel.requests), reason: reason);
-        expect(
-          container.read(shownPageLabelProvider),
-          PageLabel.requests,
-          reason: reason,
-        );
-      }
-    }
+    container
+        .read(viewSizeProvider.notifier)
+        .update((_) => const Size(1200, 800));
+    expect(bar(), contains(PageLabel.requests));
+    expect(container.read(shownPageLabelProvider), PageLabel.requests);
   });
 
   test('layout and page state providers compose their dependencies', () {
@@ -656,29 +632,6 @@ void main() {
     final vpnOptions = scoped.read(sharedStateProvider).vpnOptions!;
     expect(vpnOptions.enable, isFalse);
     expect(vpnOptions.systemProxy, isFalse);
-  });
-
-  test('the shared state tells the service whether MITM is on', () {
-    loadAppLocalizations(const Locale('en'));
-    final scoped = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(TestProfiles.new),
-        mitmModuleNetworkProvider.overrideWith(
-          (ref) async => const MitmNetwork(),
-        ),
-      ],
-    );
-    addTearDown(scoped.dispose);
-    scoped.listen(sharedStateProvider, (_, _) {});
-    expect(scoped.read(sharedStateProvider).mitm, isFalse);
-
-    scoped
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(mitm: state.mitm.copyWith(enable: true)),
-        );
-    expect(scoped.read(sharedStateProvider).mitm, isTrue);
-    expect(scoped.read(sharedStateProvider).toJson()['mitm'], isTrue);
   });
 
   test('selection and delay providers resolve groups and profile state', () {
@@ -898,50 +851,6 @@ void main() {
     );
   });
 
-  test('modules add their routes and bypass domains to the VPN', () async {
-    final scoped = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(TestProfiles.new),
-        mitmModuleNetworkProvider.overrideWith(
-          (ref) async => const MitmNetwork(
-            routeAddress: ['172.16.0.0/12'],
-            routeExcludeAddress: MitmListEdit(
-              replace: true,
-              before: ['10.0.0.0/8'],
-            ),
-            bypassDomain: MitmListEdit(after: ['captive.test']),
-          ),
-        ),
-      ],
-    );
-    addTearDown(scoped.dispose);
-    scoped
-        .read(networkSettingProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            bypassPrivateRoute: false,
-            bypassDomain: const ['localhost'],
-          ),
-        );
-    var vpn = await scoped.read(vpnOptionsProvider.future);
-    expect(vpn.bypassDomain, ['localhost', 'captive.test']);
-    expect(vpn.routeAddress, isNot(contains('0.0.0.0/0')));
-    expect(vpn.routeAddress, contains('::/0'));
-
-    scoped
-        .read(patchClashConfigProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            tun: state.tun.copyWith(routeAddress: const ['192.168.0.0/16']),
-          ),
-        );
-    vpn = await scoped.read(vpnOptionsProvider.future);
-    expect(
-      vpn.routeAddress,
-      unorderedEquals(['192.168.0.0/16', '172.16.0.0/12', '::/0']),
-    );
-  });
-
   test('only the route lists recompute the VPN routes', () async {
     final computed = <List<String>?>[];
     container.listen(
@@ -1044,23 +953,6 @@ void main() {
     expect(container.read(sharedStateProvider).vpnOptions?.systemProxy, true);
     expect(container.read(updateParamsProvider).authentication, isEmpty);
   });
-
-  if (rsFeature) {
-    test('capture reaches the Core in its options, never by a re-apply', () {
-      container.listen(setupPatchProvider, (_, _) {});
-      container.listen(updateParamsProvider, (_, _) {});
-      final setup = container.read(setupPatchProvider);
-
-      container
-          .read(patchClashConfigProvider.notifier)
-          .update(
-            (state) => state.copyWith(mitm: state.mitm.copyWith(capture: true)),
-          );
-
-      expect(container.read(setupPatchProvider), setup);
-      expect(container.read(updateParamsProvider).options.mitmCapture, isTrue);
-    });
-  }
 
   test('the setup patch changes only with what a re-apply carries', () {
     container.listen(setupPatchProvider, (_, _) {});

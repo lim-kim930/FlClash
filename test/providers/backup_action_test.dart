@@ -110,36 +110,6 @@ void main() {
       expect(workDirs(), isEmpty);
     });
 
-    test('brings back the attachments of local modules and cleans the '
-        'rest', () async {
-      final module = MitmModule(
-        id: 9,
-        name: 'Mine',
-        resources: const {'own.json': 'own.json'},
-        lastUpdateTime: DateTime(2026),
-      );
-      await testDatabase.mitmModulesDao.putAll([module.toCompanion()]);
-      File(join(home.path, 'mitm', 'modules', module.fileName))
-        ..createSync(recursive: true)
-        ..writeAsStringSync('[Map Local]\n^https://a data="own.json"\n');
-      final resources = join(home.path, 'mitm', 'resources');
-      final own = File(join(resources, 'own.json'))
-        ..createSync(recursive: true)
-        ..writeAsStringSync('{}');
-      final archivePath = await backupToKept(actionOf(buildContainer()));
-
-      own.deleteSync();
-      final stale = File(join(resources, 'stale.json'))..writeAsStringSync('');
-      final target = buildContainer();
-      final restored = await actionOf(
-        target,
-      ).restore(RestoreOption.all, (_) async => archivePath);
-
-      expect(restored, isTrue);
-      expect(own.readAsStringSync(), '{}');
-      expect(stale.existsSync(), isFalse);
-    });
-
     test('removes the work directory when delivery fails', () async {
       final container = buildContainer();
 

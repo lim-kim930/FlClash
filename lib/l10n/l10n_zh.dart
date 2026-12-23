@@ -567,9 +567,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectionsFailed => '失败';
 
   @override
-  String get connectionsDecrypted => '已解密';
-
-  @override
   String get connectionRuleGlobal => '全局模式';
 
   @override
@@ -615,9 +612,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectionInfo => '信息';
 
   @override
-  String get decryption => '解密';
-
-  @override
   String connectionRuleIndex(Object number) {
     return '第 $number 条';
   }
@@ -627,9 +621,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get now => '现在';
-
-  @override
-  String get mitmCertificateRefused => '客户端拒绝了证书';
 
   @override
   String get connectionEndLocal => '本地关闭';
@@ -774,16 +765,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyAnswers => '复制应答';
 
   @override
-  String get viewHttp => '查看 HTTP';
-
-  @override
   String get inbound => '入站';
 
   @override
   String get intranetIP => '内网 IP';
-
-  @override
-  String get view => '查看';
 
   @override
   String get cut => '剪切';
@@ -1776,9 +1761,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connection => '连接';
 
   @override
-  String get request => '请求';
-
-  @override
   String get connected => '已连接';
 
   @override
@@ -2495,12 +2477,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noCachedDnsQueries => '暂无命中缓存的DNS查询';
 
   @override
-  String get noFailedHttpRequests => '暂无失败的 HTTP 请求';
-
-  @override
-  String get noRewrittenHttpRequests => '暂无改写过的 HTTP 请求';
-
-  @override
   String get showPassword => '显示密码';
 
   @override
@@ -3119,9 +3095,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get running => '运行中';
 
   @override
-  String get root => 'Root';
-
-  @override
   String get notRunning => '未运行';
 
   @override
@@ -3289,97 +3262,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get mitm => 'MITM';
-
-  @override
-  String get httpsDecryption => 'HTTPS 解密';
-
-  @override
-  String get httpCapture => '抓包';
-
-  @override
-  String get httpCaptureNoHosts => '在“主机名”中添加主机后才会记录。';
-
-  @override
-  String get httpCaptureLimit => '最多记录条数';
-
-  @override
-  String get httpCaptureMemoryOnly => '仅保存在内存中';
-
-  @override
-  String get httpRequests => 'HTTP 请求';
-
-  @override
-  String httpRequestCount(int count) {
-    return '$count 个 HTTP 请求';
-  }
-
-  @override
-  String latestHttpRequest(String request) {
-    return '最近一次 $request';
-  }
-
-  @override
-  String get httpRequestsMissing => '抓包开启前发出或已被清除的请求不在列表中。';
-
-  @override
-  String get noHttpRequests => '还没有请求';
-
-  @override
-  String get noHttpRequestsHint => '这条连接已经解密，上面的 HTTP 请求会出现在这里';
-
-  @override
-  String get httpRequestCleared => '这条请求的记录已清除';
-
-  @override
-  String get httpCaptureOff => '抓包未开启';
-
-  @override
-  String get inProgress => '进行中';
-
-  @override
-  String get method => '方法';
-
-  @override
-  String get originalUrl => '原 URL';
-
-  @override
-  String get httpTiming => '耗时';
-
-  @override
-  String get httpWaiting => '等待响应';
-
-  @override
-  String get httpReceiving => '接收';
-
-  @override
-  String get requestBody => '请求体';
-
-  @override
-  String get response => '响应';
-
-  @override
-  String get responseBody => '响应体';
-
-  @override
-  String get responseHeaders => '响应头';
-
-  @override
-  String get matchedRules => '命中的规则';
-
-  @override
-  String get overview => '概览';
-
-  @override
-  String get viewAll => '查看全部';
-
-  @override
-  String get copyAsBase64 => '复制为 Base64';
-
-  @override
-  String get copyAsCurl => '复制为 cURL';
-
-  @override
   String get closeConnection => '关闭连接';
 
   @override
@@ -3387,462 +3269,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get copyDestination => '复制目标地址';
-
-  @override
-  String get copyRequest => '复制请求';
-
-  @override
-  String get copyResponse => '复制响应';
-
-  @override
-  String get copyResponseBody => '复制响应体';
-
-  @override
-  String get httpBodyProtobufGuess => '按 Protobuf 解析，没有 .proto：只有字段编号，类型是推测的。';
-
-  @override
-  String get exportHar => '导出 HAR';
-
-  @override
-  String get mitmAddRejectRule => '添加拒绝规则';
-
-  @override
-  String get mitmAddMapLocalRule => '添加本地映射规则';
-
-  @override
-  String get httpExportPrivateTitle => '包含隐私信息';
-
-  @override
-  String get httpExportPrivate => '请求里可能有 Cookie、令牌、密码和表单内容，分享前请确认内容和对象。';
-
-  @override
-  String get mitmRuleCopiedForStash => '这个模块是 Stash 覆写，规则已复制，请手动添加。';
-
-  @override
-  String get binaryData => '二进制数据';
-
-  @override
-  String get httpBodyNotKept => '内存紧张时未记录这段内容。';
-
-  @override
-  String get httpBodyTruncated => '只记录了这段内容的开头部分。';
-
-  @override
-  String httpBodyUndecoded(Object encoding) {
-    return '无法解码 $encoding，显示的是传输时的原始数据。';
-  }
-
-  @override
-  String get mitmEnableTip =>
-      '开启后，FlClash 能读取发往被解密主机的全部内容，包括 Cookie 和密码。请只为需要改写的主机开启。';
-
-  @override
-  String get generateCertificate => '生成证书';
-
-  @override
-  String get regenerateCertificate => '重新生成证书';
-
-  @override
-  String get regenerateCertificateTip =>
-      '新证书会替换当前证书，FlClash 会尽量把当前证书从本机信任的根证书中移除。信任当前证书的其他设备都需要安装新证书。';
-
-  @override
-  String get exportCertificate => '导出证书';
-
-  @override
-  String get installCertificate => '安装到系统';
-
-  @override
-  String get installCertificateSuccess => '证书已安装';
-
-  @override
-  String validUntil(Object date) {
-    return '有效期至 $date';
-  }
-
-  @override
-  String get mitmCertificateExportTip => '导出后在要解密的设备上信任此证书。';
-
-  @override
-  String get mitmTrustReady => '已信任';
-
-  @override
-  String get mitmTrustUntrusted => '未完全信任';
-
-  @override
-  String get mitmTrustNotInstalled => '未安装';
-
-  @override
-  String get mitmTrustChecking => '正在检查…';
-
-  @override
-  String get mitmCertificateAndroidReadyTip => '只有信任用户证书的应用（多为浏览器）会被解密。';
-
-  @override
-  String get mitmAndroidRootDesc => '未 root 时只解密信任用户证书的应用。';
-
-  @override
-  String get mitmCertificateLinuxTip => 'Flatpak 版浏览器需要手动导入导出的证书。';
-
-  @override
-  String mitmCertutilMissing(Object command) {
-    return 'Chrome 和 Firefox 使用自己的证书库，需要 certutil：$command';
-  }
-
-  @override
-  String mitmMissingStores(Object stores) {
-    return '尚未加入：$stores';
-  }
-
-  @override
-  String get httpRequestsReadFailed => '无法读取请求';
-
-  @override
-  String get requestBodyReadFailed => '无法读取请求体';
-
-  @override
-  String get responseBodyReadFailed => '无法读取响应体';
-
-  @override
-  String mitmGrpcOverLimit(Object size) {
-    return '解压后超过 $size MB，显示压缩数据';
-  }
-
-  @override
-  String mitmUntrustedStores(Object stores) {
-    return '已安装但未信任：$stores';
-  }
-
-  @override
-  String get mitmSystemStoreFailed => '无法把证书加入系统信任的根证书';
-
-  @override
-  String get mitmRootUntilReboot =>
-      '未找到可保留证书的 Magisk、KernelSU 或 APatch，重启手机后需要重新安装。';
-
-  @override
-  String get mitmRootPendingReboot => '证书将在重启手机后生效。';
-
-  @override
-  String get mitmInstallSystemCaTip =>
-      '检测到 root，证书将以 Magisk、KernelSU 或 APatch 模块“FlClash MITM CA”加入系统信任的根证书。之后本机所有应用都会信任它，持有其私钥的人可以解密本机的 HTTPS 流量。如需撤销，可重新生成证书，或在 root 管理器中移除该模块并重启。若拒绝 root 授权，将改为安装用户证书。';
-
-  @override
-  String get mitmInstallUserCaTip =>
-      '未检测到 root，证书只能安装为用户证书。只有信任用户证书的应用（多为浏览器）会被解密，其他应用访问列出的主机会失败，请不要列出它们的主机。Android 11 起需在系统设置中手动完成安装。';
-
-  @override
-  String mitmCertificateSavedTip(Object fileName) {
-    return '已将 $fileName 保存到“下载”。请在系统设置的“安全 › 加密与凭据 › 安装证书 › CA 证书”中安装。';
-  }
-
-  @override
-  String get openSettings => '打开设置';
-
-  @override
-  String mitmRemoveOldCertificateTip(Object name) {
-    return '请在系统设置的“安全 › 加密与凭据 › 信任的凭据 › 用户”中移除旧证书 $name，再安装新证书。';
-  }
-
-  @override
-  String mitmOldCertificateLeftTip(Object name) {
-    return '无法移除旧证书 $name，请自行从信任的根证书中移除。';
-  }
-
-  @override
-  String mitmOldSystemCertificateLeftTip(Object name) {
-    return '旧证书 $name 仍在系统信任的证书中。请在 root 管理器中允许 FlClash 使用 root 后重新生成，或在其中移除“FlClash MITM CA”模块并重启。';
-  }
-
-  @override
-  String get removeCertificate => '移除证书';
-
-  @override
-  String get removeCertificateSuccess => '已移除证书';
-
-  @override
-  String get mitmSystemStoreRemoveFailed => '无法把证书从系统信任的根证书中移除';
-
-  @override
-  String get mitmRemoveInSettings => '在系统设置中移除';
-
-  @override
-  String mitmRemoveUserCertificateTip(Object name) {
-    return 'Android 不允许应用移除用户证书。请在“安全 › 加密与凭据 › 信任的凭据 › 用户”中移除 $name。';
-  }
-
-  @override
-  String get mitmCannotRemove => '无法移除';
-
-  @override
-  String get mitmRemoveSystemCertificateTip =>
-      '证书由 root 模块“FlClash MITM CA”加入系统。请在 root 管理器中允许 FlClash 使用 root 后再试，或在其中移除该模块并重启手机。';
-
-  @override
-  String get mitmDecryptHost => '解密此主机';
-
-  @override
-  String mitmDecryptHostTip(Object host) {
-    return '要把 $host 加入主机名列表吗？之后 FlClash 能读取发往它的内容，包括 Cookie 和密码。';
-  }
-
-  @override
-  String get mitmClientRefusedCertificate => '客户端拒绝了证书。请安装证书；如果应用固定了证书，请排除此主机。';
-
-  @override
-  String get mitmExcludeHost => '排除解密';
-
-  @override
-  String mitmExcludeHostTip(Object host) {
-    return '要把 -$host 加到主机名列表顶部吗？之后不再解密该主机。';
-  }
-
-  @override
-  String get urlRewrite => 'URL 重写';
-
-  @override
-  String get headerRewrite => 'Header 重写';
-
-  @override
-  String get bodyRewrite => 'Body 重写';
-
-  @override
-  String get mapLocal => '本地映射';
-
-  @override
-  String get requestBodyMock => '请求体替换';
-
-  @override
-  String get clientSourceAddress => '客户端地址';
-
-  @override
-  String get skipVerifyHostname => '不校验证书的主机';
-
-  @override
-  String get mitmModules => '模块';
-
-  @override
-  String get mitmModule => '模块';
-
-  @override
-  String get mitmModuleInvalid =>
-      '这不是 Surge 模块、Loon 插件、Quantumult X 片段或 Stash 覆写';
-
-  @override
-  String get arguments => '参数';
-
-  @override
-  String get mitmRoutingRules => '分流规则';
-
-  @override
-  String get mitmIgnoredLines => '忽略的行';
-
-  @override
-  String get mitmModuleRulesDesc => '先于配置自身的规则匹配。';
-
-  @override
-  String get mitmRequestRulesDesc =>
-      'URL-REGEX 和 USER-AGENT 规则改作 URL 重写，HTTPS 只对主机名中的主机生效。';
-
-  @override
-  String mitmModuleSystemTip(Object system) {
-    return '为 $system 编写，部分行可能不适用于本设备。';
-  }
-
-  @override
-  String mitmModuleRequirementTip(Object requirement) {
-    return '模块要求 $requirement，本设备不满足，可能无法按预期工作。';
-  }
-
-  @override
-  String mitmExitModules(Object modules) {
-    return '来自模块：$modules';
-  }
-
-  @override
-  String get mitmModuleRiskTitle => '启用此模块？';
-
-  @override
-  String get mitmNetworkRisk => '启用时会覆盖下列网络设置。';
-
-  @override
-  String mitmSkipVerifyRisk(Object hosts) {
-    return '开启后，将不再校验下列主机的服务器证书，冒充这些服务器的连接不会被发现：$hosts';
-  }
-
-  @override
-  String mitmClientSourceRisk(Object addresses) {
-    return '它只为这些客户端解密：$addresses。开启 TUN 时，本机应用经 TUN 地址连入 FlClash，可能因此不再解密。';
-  }
-
-  @override
-  String get mitmClientSourceTunTip => '开启 TUN 时，需包含 TUN 地址才能解密本机应用。';
-
-  @override
-  String get mitmNetworkChanges => '网络设置';
-
-  @override
-  String mitmChangeReplace(Object values) {
-    return '替换为 $values';
-  }
-
-  @override
-  String mitmChangeInsert(Object values) {
-    return '在前面添加 $values';
-  }
-
-  @override
-  String mitmChangeAppend(Object values) {
-    return '添加 $values';
-  }
-
-  @override
-  String get mitmChangeOverridesYours => '会盖过你的设置';
-
-  @override
-  String mitmChangeReplacedBy(Object module) {
-    return '已被模块 $module 覆盖';
-  }
-
-  @override
-  String mitmSkipSection(Object section) {
-    return '不支持 [$section] 段';
-  }
-
-  @override
-  String get mitmSkipSetting => '不支持此设置';
-
-  @override
-  String get mitmSkipScriptType => '不支持此类脚本';
-
-  @override
-  String get mitmSkipRule => '不支持此规则类型';
-
-  @override
-  String get mitmSkipHttpRulePolicy =>
-      'URL-REGEX 和 USER-AGENT 规则只能用 REJECT 类策略';
-
-  @override
-  String get mitmSkipFinalRule => '模块的规则排在最前面，兜底规则会盖住后面的所有规则';
-
-  @override
-  String get mitmSkipDeviceRule => '这类规则依赖 FlClash 读不到的设备或网络信息';
-
-  @override
-  String get mitmSkipRequirement => '这一行的使用条件在本设备上不满足';
-
-  @override
-  String get mitmSkipManagedCa => 'CA 证书由 FlClash 管理，模块不能更改';
-
-  @override
-  String get mitmSkipProxies => '模块不能修改节点和策略组';
-
-  @override
-  String get mitmSkipAppOnly => '这是原 App 独有的功能，FlClash 没有对应项';
-
-  @override
-  String get mitmSkipReflect => 'FlClash 不能把数据包原路弹回';
-
-  @override
-  String get mitmSkipConditional => '不支持条件重写';
-
-  @override
-  String get mitmSkipSkipVerifyAll => '不会对全部主机关闭证书校验';
-
-  @override
-  String get mitmSkipRelativeData => '此行引用的文件不是附件，请改用 URL 或添加为附件';
-
-  @override
-  String get mitmSkipNotDownloaded => '其文件尚未下载';
-
-  @override
-  String get mitmSkipUnreadable => '无法识别此行';
-
-  @override
-  String get mitmAddLocalFile => '添加本地文件';
-
-  @override
-  String get mitmNewModule => '新建模块';
-
-  @override
-  String get mitmAttachments => '附件';
-
-  @override
-  String get mitmAttachmentsDesc => '行内按文件名引用附件，如 script-path=a.js。';
-
-  @override
-  String mitmFileTooLarge(Object size) {
-    return '文件大于 $size MB';
-  }
-
-  @override
-  String get mitmSkipDisabled => '已被参数关闭';
-
-  @override
-  String get mitmSkipEvent => '不支持此事件';
-
-  @override
-  String get mitmRunScript => '立即运行';
-
-  @override
-  String get mitmScriptCron => '定时';
-
-  @override
-  String get mitmScriptEvent => '事件';
-
-  @override
-  String get mitmScriptGeneric => '通用';
-
-  @override
-  String get mitmExcluded => '排除';
-
-  @override
-  String get mitmScriptNoOutput => '脚本已运行完毕，没有输出';
-
-  @override
-  String get mitmScriptRiskTitle => '运行此模块的脚本？';
-
-  @override
-  String get mitmModulesTurnedOff => '模块已关闭';
-
-  @override
-  String mitmModuleTurnedOffDesc(Object name) {
-    return '$name 的更新带来了你未同意过的脚本或网络改动';
-  }
-
-  @override
-  String mitmModulesTurnedOffDesc(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个模块的更新带来了你未同意过的脚本或网络改动',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get mitmScriptRisk =>
-      '它的脚本能读取并修改所匹配主机的流量，包括 Cookie 和令牌，还能自行发送请求。只在信任其来源时开启。开启后，它之后的更新会直接生效。';
-
-  @override
-  String get mitmModuleUnreadableRisk => '无法读取模块文件，不清楚它会改动什么。只在信任其来源时开启。';
-
-  @override
-  String get skipServerCertVerify => '跳过服务器证书验证';
-
-  @override
-  String get blockQuic => '阻止 QUIC';
-
-  @override
-  String get http2 => 'HTTP/2';
-
-  @override
-  String get decryptUntrusted => '本机未信任时也解密';
-
-  @override
-  String invalidOfCount(Object invalid, Object total) {
-    return '$total 条中 $invalid 条无效';
-  }
 
   @override
   String get batchLineInputTip => '每行一项';
@@ -3987,58 +3413,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vpnServiceStartFailed => 'VPN 服务无法启动。';
-
-  @override
-  String get requestPath => '路径';
-
-  @override
-  String get statusCode => '状态码';
-
-  @override
-  String get contentKind => '类型';
-
-  @override
-  String get httpRewritten => '已改写';
-
-  @override
-  String get httpAnswerReject => '拒绝';
-
-  @override
-  String get httpAnswerRedirect => '重定向';
-
-  @override
-  String get httpAnswerScript => '脚本响应';
-
-  @override
-  String get httpBodyText => '文本';
-
-  @override
-  String get httpBodyImage => '图片';
-
-  @override
-  String get regexReplace => '正则替换';
-
-  @override
-  String get owningConnection => '所属连接';
-
-  @override
-  String get selectHttpRequest => '选择一个请求';
-
-  @override
-  String get selectHttpRequestHint => '这里会显示它的请求、响应和耗时';
-
-  @override
-  String httpConditionShows(String count) {
-    return '将筛出 $count 个请求';
-  }
-
-  @override
-  String httpConditionValuesIn(String field) {
-    return '当前请求里的$field';
-  }
-
-  @override
-  String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
 
   @override
   String get geoConfigSyncFailed => 'Geo 设置同步失败，请重试。';

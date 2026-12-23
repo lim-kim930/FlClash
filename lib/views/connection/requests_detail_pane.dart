@@ -6,7 +6,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-enum RequestsSegment { connections, http, dns }
+enum RequestsSegment { connections, dns }
 
 const _detailMinWidth = 480.0;
 const _detailMargin = EdgeInsetsDirectional.fromSTEB(4, 0, 12, 12);
@@ -22,7 +22,6 @@ class RequestsDetailPane extends StatelessWidget {
   final ValueListenable<String?> selected;
   final ConnectionRows rows;
   final ValueListenable<DnsQuery?> dnsSelected;
-  final ValueListenable<int?> httpSelected;
   final String detailTitle;
   final double top;
   final ValueChanged<TrackerInfo> onOpenConnection;
@@ -33,7 +32,6 @@ class RequestsDetailPane extends StatelessWidget {
     required this.selected,
     required this.rows,
     required this.dnsSelected,
-    required this.httpSelected,
     required this.detailTitle,
     required this.top,
     required this.onOpenConnection,
@@ -42,11 +40,10 @@ class RequestsDetailPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([selected, dnsSelected, httpSelected]),
+      listenable: Listenable.merge([selected, dnsSelected]),
       builder: (context, _) {
         final appLocalizations = context.appLocalizations;
         final dnsQuery = dnsSelected.value;
-        final httpId = httpSelected.value;
         final detail = switch (segment) {
           RequestsSegment.connections when selected.value != null =>
             TrackerSelectedDetail(
@@ -59,19 +56,6 @@ class RequestsDetailPane extends StatelessWidget {
             illustration: NullStatusIllustration.connections,
             label: appLocalizations.selectConnection,
             description: appLocalizations.selectConnectionHint,
-          ),
-          RequestsSegment.http when httpId != null => MitmExchangeView(
-            key: ValueKey(httpId),
-            id: httpId,
-            inPane: true,
-            showsConnection: true,
-            onOpenConnection: onOpenConnection,
-          ),
-          RequestsSegment.http => NullStatus(
-            key: const ValueKey(RequestsSegment.http),
-            illustration: NullStatusIllustration.requests,
-            label: appLocalizations.selectHttpRequest,
-            description: appLocalizations.selectHttpRequestHint,
           ),
           RequestsSegment.dns when dnsQuery != null => DnsQueryDetailView(
             key: ObjectKey(dnsQuery),

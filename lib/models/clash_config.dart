@@ -16,7 +16,6 @@ const defaultDns = Dns();
 const defaultNtp = Ntp();
 const defaultSniffer = Sniffer();
 const defaultProfileTun = ProfileTun();
-const defaultMitm = Mitm();
 
 /// What a profile that brings no DNS section of its own is given, so the core
 /// always resolves. The user's own override set starts empty.
@@ -2203,7 +2202,6 @@ abstract class PatchClashConfig with _$PatchClashConfig {
       fromJson: _generalOverrideKeysFromJson,
     )
     Set<GeneralOverrideKey> generalOverrideKeys,
-    @Default(defaultMitm) Mitm mitm,
   }) = _PatchClashConfig;
 
   factory PatchClashConfig.fromJson(Map<String, Object?> json) =>
@@ -2219,149 +2217,6 @@ abstract class PatchClashConfig with _$PatchClashConfig {
     }
     return decodeSalvaging('clash config', json, PatchClashConfig.fromJson);
   }
-}
-
-/// Written over every profile's `mitm` section, so only the app turns it on.
-@freezed
-abstract class Mitm with _$Mitm {
-  const factory Mitm({
-    @Default(false) bool enable,
-    @Default([]) List<String> hostname,
-    @Default(false)
-    @JsonKey(name: 'skip-server-cert-verify')
-    bool skipServerCertVerify,
-    @Default(true) @JsonKey(name: 'auto-quic-block') bool autoQuicBlock,
-    @Default(false) bool h2,
-    @Default(false) @JsonKey(name: 'decrypt-untrusted') bool decryptUntrusted,
-    @JsonKey(name: 'trusted-fingerprint') String? trustedFingerprint,
-    @Default(false) bool capture,
-    @JsonKey(name: 'capture-entries') int? captureEntries,
-  }) = _Mitm;
-
-  factory Mitm.fromJson(Map<String, Object?> json) => _$MitmFromJson(json);
-}
-
-/// A body rewrite holds about ten times the body, a script on JSON twenty.
-const _desktopMitmLimits = {
-  'max-body-size': 4 << 20,
-  'body-buffer': 32 << 20,
-  'certificate-cache': 1024,
-  'script-concurrency': 4,
-  'script-memory': 256 << 20,
-  'capture-entries': 2000,
-  'capture-bytes': 64 << 20,
-};
-
-const _androidMitmLimits = {
-  'max-body-size': 2 << 20,
-  'body-buffer': 8 << 20,
-  'certificate-cache': 256,
-  'max-sessions': 256,
-  'script-concurrency': 2,
-  'script-memory': 64 << 20,
-  'capture-entries': 500,
-  'capture-bytes': 16 << 20,
-};
-
-/// Past the top option the byte limit drops records before the count does.
-const _desktopMitmCaptureOptions = [500, 1000, 2000, 5000, 10000, 20000];
-const _androidMitmCaptureOptions = [200, 500, 1000, 2000, 5000];
-
-List<int> mitmCaptureOptions({required bool isAndroid}) =>
-    isAndroid ? _androidMitmCaptureOptions : _desktopMitmCaptureOptions;
-
-Map<String, Object> _mitmLimits({required bool isAndroid}) =>
-    isAndroid ? _androidMitmLimits : _desktopMitmLimits;
-
-extension MitmExt on Mitm {
-  bool get capturesHttp => enable && capture;
-
-  int captureLimit({required bool isAndroid}) =>
-      captureEntries ??
-      _mitmLimits(isAndroid: isAndroid)['capture-entries']! as int;
-
-  /// Ahead of the list, since the first match decides.
-  Mitm decryptingHost(String host) => copyWith(
-    hostname: [
-      host,
-      for (final line in hostname)
-        if (line != host && line != '-$host') line,
-    ],
-  );
-
-  /// Ahead of the list, since the first match decides.
-  Mitm excludingHost(String host) => copyWith(
-    hostname: [
-      '-$host',
-      for (final line in hostname)
-        if (line != host && line != '-$host') line,
-    ],
-  );
-
-  /// The hostnames come from [rules] alone, which the user's own lead.
-  Map<String, Object?> coreJson(MitmRules rules) {
-    final json = toJson()
-      ..remove('hostname')
-      ..remove('decrypt-untrusted')
-      ..remove('trusted-fingerprint')
-      ..remove('capture')
-      ..remove('capture-entries');
-    return {
-      ...json,
-      ...rules.toJson(),
-      'h2': h2 || rules.h2,
-      'decrypt-tls': decryptUntrusted || trustedFingerprint != null,
-      'ca-fingerprint': decryptUntrusted ? '' : trustedFingerprint ?? '',
-      'limits': {
-        ..._mitmLimits(isAndroid: system.isAndroid),
-        'capture-entries': ?captureEntries,
-      },
-    };
-  }
-}
-
-class MitmRules {
-  const MitmRules({
-    this.hostname = const [],
-    this.urlRewrite = const [],
-    this.headerRewrite = const [],
-    this.bodyRewrite = const [],
-    this.mapLocal = const [],
-    this.requestBodyMock = const [],
-    this.clientSourceAddress = const [],
-    this.skipVerifyHostname = const [],
-    this.script = const [],
-    this.h2 = false,
-  });
-
-  final List<String> hostname;
-  final List<String> urlRewrite;
-  final List<String> headerRewrite;
-  final List<String> bodyRewrite;
-  final List<String> mapLocal;
-  final List<String> requestBodyMock;
-  final List<String> clientSourceAddress;
-  final List<String> skipVerifyHostname;
-  final List<String> script;
-
-  /// A module that turns HTTP/2 on, which only adds to the user's choice.
-  final bool h2;
-
-  List<String> linesOf(MitmList list) => switch (list) {
-    MitmList.hostname => hostname,
-    MitmList.urlRewrite => urlRewrite,
-    MitmList.headerRewrite => headerRewrite,
-    MitmList.bodyRewrite => bodyRewrite,
-    MitmList.mapLocal => mapLocal,
-    MitmList.requestBodyMock => requestBodyMock,
-    MitmList.clientSourceAddress => clientSourceAddress,
-    MitmList.skipVerifyHostname => skipVerifyHostname,
-    MitmList.script => script,
-  };
-
-  Map<String, Object?> toJson() => {
-    for (final list in MitmList.values) list.key: linesOf(list),
-  };
 }
 
 extension PatchClashConfigExt on PatchClashConfig {
@@ -2416,7 +2271,6 @@ extension PatchClashConfigExt on PatchClashConfig {
     geoUpdateInterval: defaultClashConfig.geoUpdateInterval,
     geoXUrl: defaultClashConfig.geoXUrl,
     testUrl: defaultClashConfig.testUrl,
-    mitm: mitm.copyWith(capture: defaultClashConfig.mitm.capture),
   );
 
   PatchClashConfig ensureControllerSecret() {

@@ -372,10 +372,6 @@ func ForceGC() {
 	})
 }
 
-// SetMitmPressure stays for the Android service, which reports memory pressure
-// whatever the core; this core keeps nothing to release.
-func SetMitmPressure(level int32) {}
-
 func UpdateDns(value string) {
 	defer recoverExport("updateDns")
 	handleUpdateDns(value)

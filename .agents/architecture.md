@@ -220,19 +220,6 @@ The TUN fields start at mihomo's own defaults, and a saved zero MTU or empty con
 as those defaults, decodes to them. The outbound rows are plain settings written over every profile, and changing one
 re-applies the profile; keep-alive is forced off on Android, and only Linux honours `routing-mark`.
 
-## HTTPS Decryption
-
-The bundled core has no MITM: mihomo offers none, and upstream kept its own private. The core keeps the
-`mitm.*` method names and answers them `not_implemented`, and `SetMitmPressure` does nothing. The app still carries
-upstream's pages, modules and trust stores behind `rsFeature`, a const that stays false here (see rsFeature in
-`rules.md`), so it closes every entry and sends the core no modules or capture. Tests that need MITM on run inside
-`if (rsFeature) { ... }`.
-
-Consent to a module's scripts covers `mitmScriptScope`: every line declaring a script, as written, and every line run
-now, which names its script by a hash of the content. An update that adds to that scope turns the module off until the
-user accepts again, whether it comes by hand, which asks at once, or by auto update, which says so in a banner. None of
-this has met users.
-
 ## Lifecycle Ownership And Convergence
 
 ### Shared Flutter Layer
@@ -1238,16 +1225,13 @@ than the frames a load costs. What a transition must not carry is work that repe
   fallback only once the load ends
   without an image, so a grid of placeholders is never painted only to be replaced. `whenRouteSettled`
   (`prism_ui/lib/navigator.dart`) is left for sequencing navigation, such as opening a page once the sheet above it is gone.
-- Three views arrive after the motion. `EditorPage` keeps the document it opened until its route has settled and only
+- Two views arrive after the motion. `EditorPage` keeps the document it opened until its route has settled and only
   then mounts CodeForge, sliding in with its spinner until then: the mount lays out, folds and highlights a screen of
   text in one frame, which a phone cannot fit in a transition frame whatever the file's size.
   `AccessView` reads the installed apps only once its route has settled and its bar items have faded in
   (`whenNothingAnimates`, not counting its own spinner), and slides in with that spinner when this run has not read
   them yet: a list of apps landing while its page moves reads as dropped frames. The spinner only repaints its own
-  boundary. A list already read shows from the first frame. `MitmOptionsView` asks the platform whether its
-  certificate is trusted only once its route has settled and its bar items have faded in: on Android the answer is
-  built on the main thread, which the UI isolate shares, and the first ask took 43 ms of the push's first frame on a
-  phone.
+  boundary. A list already read shows from the first frame.
 - A live feed holds its refreshes while its page moves and replays the latest once it is still, so a list does not
   re-rank, reorder or grow under a transition. `RouteMotionHoldMixin` (`prism_ui/lib/route_motion_hold.dart`) holds them
   while `isRouteMoving`: the page's route or a sheet carrying it is pushed, popped or dragged, a page is pushed over it,
@@ -1504,8 +1488,9 @@ Tables:
 - `IconSets` (`icon_sets`)
 - `ClashProviders` (`clash_providers`)
 - `IpQualities` (`ip_qualities`): a cache of IP quality lookups that backups carry and a restore never reads.
-- `MitmModules` (`mitm_modules`): the Surge modules and Loon plugins of HTTPS decryption, with their argument values;
-  their content and the files they download live under `mitm/` (HTTPS Decryption).
+
+A database that v100.0.16 to v100.0.19 opened also holds `mitm_modules`, from the MITM pages this fork removed. Nothing
+reads it, and it stays so that those versions still open the file.
 
 `Profiles.type` is `file`, `url` or `custom`, fixed when the profile is created. A rule belongs to whoever its
 `profile_id` names: no profile makes it global, a file or url profile's rules are what its standard extension adds, and
@@ -1672,9 +1657,6 @@ rewritten; each owner reads the flag where it would otherwise act:
   OS; the in-window `Shortcuts` (close window, escape) stay.
 - URL schemes and launcher shortcuts: `Window.init` skips the Windows registry and Linux desktop-entry registration
   of the `clash` schemes, and Android never calls `initShortcuts`.
-- Trust store: `MitmTrustState` neither installs a CA nor removes the one a new CA replaces, and the HTTPS
-  decryption page offers no install row, so no CA reaches or leaves the keychain, the Windows root store, the Linux
-  anchors and NSS databases, or Android's installer; the read-only trust check and the export still work.
 - Presentation: `AppEnvManager` shows a `SAFE MODE` banner ahead of the channel banner, and `TrayState.safeMode` gives
   the tray the `status_4` bug icon and a suffixed tooltip; the menu and the macOS traffic title are the normal ones.
 
@@ -2052,9 +2034,8 @@ targets on first use.
 `rust/src/frb_generated.rs`; none of them is edited by hand. A new Rust function is a public function in `rust/src/api/`,
 plus `pub mod <name>;` in `api/mod.rs` and an export from `lib/rust_api.dart` when it starts a new module. `RustLib` is
 the singleton entry point: `RustLib.init()` runs before any call and `RustLib.dispose()` on teardown. It is initialized on
-the main isolate only, so an isolate hands its result back and the main isolate makes the call; `transcodeCharset` returns
-UTF-8 bytes rather than a `String` so that decoding them stays off the UI isolate as well (`mitmBody` in
-`lib/providers/mitm.dart`).
+the main isolate only, so an isolate hands its result back and the main isolate makes the call. `transcodeCharset` in
+`api/charset.rs` has no caller since the MITM pages left; drop it the next time the bindings are generated.
 
 `plugins/rust_api/rust/src/` separates the bridge boundary from the code behind it:
 

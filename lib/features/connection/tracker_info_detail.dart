@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -9,9 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'detail_tabs.dart';
-import 'mitm_exchanges.dart';
 import 'tracker_detail_parts.dart';
-import 'tracker_mitm_host.dart';
 import 'tracker_texts.dart';
 import 'tracker_timeline.dart';
 
@@ -122,15 +119,13 @@ class _ProxyNodeHop extends ConsumerWidget {
 
 const _infoColumnsMinWidth = 760.0;
 
-class TrackerInfoDetailView extends ConsumerWidget {
+class TrackerInfoDetailView extends StatelessWidget {
   final TrackerInfo trackerInfo;
-  final bool opensRequests;
   final Widget? header;
 
   const TrackerInfoDetailView({
     super.key,
     required this.trackerInfo,
-    this.opensRequests = false,
     this.header,
   });
 
@@ -155,8 +150,6 @@ class TrackerInfoDetailView extends ConsumerWidget {
           TrackerPathSection(trackerInfo: trackerInfo, atTop: failure == null),
           ListHeader(title: appLocalizations.traffic),
           TrackerTrafficSummary(trackerInfo: trackerInfo),
-          if (rsFeature)
-            MitmHostSection(metadata: trackerInfo.metadata, last: columns),
         ];
         final address = _buildAddress(
           context,
@@ -240,55 +233,22 @@ class TrackerInfoDetailView extends ConsumerWidget {
     );
   }
 
-  Widget _buildTimeline(BuildContext context, {required bool capturing}) {
+  Widget _buildTimeline(BuildContext context) {
     return ListView(
       padding: detailTabPaddingOf(context),
-      children: [
-        TrackerTimeline(
-          trackerInfo: trackerInfo,
-          onOpenRequests: capturing
-              ? () => DetailTabs.select(context, 1)
-              : null,
-        ),
-      ],
+      children: [TrackerTimeline(trackerInfo: trackerInfo)],
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    final capturing =
-        rsFeature &&
-        trackerInfo.metadata.mitm &&
-        ref.watch(
-          patchClashConfigProvider.select(
-            (state) => state.mitm.enable && state.mitm.capture,
-          ),
-        );
-    final exchanges = capturing
-        ? ref.watch(
-            mitmExchangesProvider(
-              trackerInfo.id,
-            ).select((value) => value.value?.exchanges.length ?? 0),
-          )
-        : 0;
     return ListTextScope(
       scale: ListTextScale.compact,
       child: DetailTabs(
         header: header,
-        initialIndex: opensRequests && capturing ? 1 : 0,
         tabs: [
-          (
-            appLocalizations.timeline,
-            (context) => _buildTimeline(context, capturing: capturing),
-          ),
-          if (capturing)
-            (
-              exchanges == 0
-                  ? appLocalizations.httpRequests
-                  : '${appLocalizations.httpRequests} $exchanges',
-              (_) => MitmExchangesView(trackerInfo: trackerInfo),
-            ),
+          (appLocalizations.timeline, _buildTimeline),
           (appLocalizations.connectionInfo, _buildOverview),
         ],
       ),

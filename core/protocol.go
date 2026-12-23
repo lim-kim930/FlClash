@@ -74,16 +74,6 @@ const (
 	probeOutboundIPMethod CoreMethod = "probe.outboundIp"
 	probeServicesMethod   CoreMethod = "probe.services"
 
-	mitmCertificateMethod         CoreMethod = "mitm.certificate"
-	mitmGenerateCertificateMethod CoreMethod = "mitm.generateCertificate"
-	mitmValidateMethod            CoreMethod = "mitm.validate"
-	mitmIssueCertificateMethod    CoreMethod = "mitm.issueCertificate"
-	mitmRunScriptMethod           CoreMethod = "mitm.runScript"
-	mitmExchangesMethod           CoreMethod = "mitm.exchanges"
-	mitmQueryMethod               CoreMethod = "mitm.query"
-	mitmExchangeMethod            CoreMethod = "mitm.exchange"
-	mitmBodyMethod                CoreMethod = "mitm.body"
-
 	// The envelope of a batch of events, which the Core sends and never receives.
 	messageMethod CoreMethod = "message"
 )
@@ -131,7 +121,6 @@ type CoreOptions struct {
 	// In milliseconds, for every delay test whose config names no timeout; zero
 	// keeps the timeout in force.
 	DelayTestTimeout int64 `json:"delay-test-timeout"`
-	MITMCapture      bool  `json:"mitm-capture"`
 }
 
 type SetupBase struct {

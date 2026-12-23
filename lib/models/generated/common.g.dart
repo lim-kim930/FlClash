@@ -48,8 +48,6 @@ _Metadata _$MetadataFromJson(Map<String, dynamic> json) => _Metadata(
   sourceIPASN: json['sourceIPASN'] as String? ?? '',
   specialRules: json['specialRules'] as String? ?? '',
   specialProxy: json['specialProxy'] as String? ?? '',
-  mitm: json['mitm'] as bool? ?? false,
-  mitmRefused: json['mitmRefused'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$MetadataToJson(_Metadata instance) => <String, dynamic>{
@@ -70,8 +68,6 @@ Map<String, dynamic> _$MetadataToJson(_Metadata instance) => <String, dynamic>{
   'sourceIPASN': instance.sourceIPASN,
   'specialRules': instance.specialRules,
   'specialProxy': instance.specialProxy,
-  'mitm': instance.mitm,
-  'mitmRefused': instance.mitmRefused,
 };
 
 const _$DnsModeEnumMap = {
@@ -116,7 +112,6 @@ _ConnectionTiming _$ConnectionTimingFromJson(Map<String, dynamic> json) =>
       connected: (json['connected'] as num?)?.toInt(),
       tls: (json['tls'] as num?)?.toInt(),
       dialEnd: (json['dialEnd'] as num?)?.toInt(),
-      decrypted: (json['decrypted'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$ConnectionTimingToJson(_ConnectionTiming instance) =>
@@ -129,7 +124,6 @@ Map<String, dynamic> _$ConnectionTimingToJson(_ConnectionTiming instance) =>
       'connected': instance.connected,
       'tls': instance.tls,
       'dialEnd': instance.dialEnd,
-      'decrypted': instance.decrypted,
     };
 
 _ConnectionEnd _$ConnectionEndFromJson(Map<String, dynamic> json) =>

@@ -91,15 +91,8 @@ void _downgradeToV7(Database raw) {
   raw.execute('PRAGMA user_version = 7');
 }
 
-/// Schema version 21 had no `mitm_modules`.
-void _downgradeToV21(Database raw) {
-  raw.execute('DROP TABLE IF EXISTS mitm_modules');
-  raw.execute('PRAGMA user_version = 21');
-}
-
 /// Schema version 20 had no `ip_qualities`.
 void _downgradeToV20(Database raw) {
-  _downgradeToV21(raw);
   raw.execute('DROP TABLE IF EXISTS ip_qualities');
   raw.execute('PRAGMA user_version = 20');
 }
@@ -964,90 +957,6 @@ void main() {
     expect(_hasTable(raw, 'ip_qualities'), isTrue);
     expect(_userVersion(raw), 26);
     expect(await database.ipQualities.count.getSingle(), 0);
-  });
-
-  test('the v22 upgrade creates mitm_modules', () async {
-    _downgradeToV21(raw);
-    expect(_hasTable(raw, 'mitm_modules'), isFalse);
-
-    final database = await openAndMigrate();
-
-    expect(_hasTable(raw, 'mitm_modules'), isTrue);
-    expect(_userVersion(raw), 26);
-    expect(await database.mitmModulesDao.query().get(), isEmpty);
-  });
-
-  test('the v23 upgrade drops the per-module update interval', () async {
-    _downgradeToV21(raw);
-    raw.execute(
-      'CREATE TABLE mitm_modules (id INTEGER NOT NULL PRIMARY KEY, '
-      'name TEXT NOT NULL, description TEXT NOT NULL DEFAULT \'\', url TEXT, '
-      'enabled INTEGER NOT NULL DEFAULT 1, "order" INTEGER, '
-      'arguments TEXT NOT NULL DEFAULT \'{}\', '
-      'resources TEXT NOT NULL DEFAULT \'{}\', system TEXT, '
-      'scripts INTEGER NOT NULL DEFAULT 0, '
-      'last_update_time INTEGER NOT NULL, '
-      'update_interval_minutes INTEGER NOT NULL DEFAULT 1440)',
-    );
-    raw.execute(
-      "INSERT INTO mitm_modules (id, name, last_update_time) VALUES (1, 'M', 0)",
-    );
-    raw.execute('PRAGMA user_version = 22');
-
-    final database = await openAndMigrate();
-
-    final modules = await database.mitmModulesDao.query().get();
-    expect(modules.single.name, 'M');
-    final columns = raw.select('PRAGMA table_info(mitm_modules)');
-    expect(
-      columns.map((row) => row['name']),
-      isNot(contains('update_interval_minutes')),
-    );
-  });
-
-  test('the v26 upgrade records what each module asks and whether the user '
-      'agreed to it', () async {
-    final modules = await Directory(
-      await appPath.mitmModulesDirPath,
-    ).create(recursive: true);
-    const plain = '[URL Rewrite]\n^https://a - reject\n';
-    const network = '[General]\ndns-server = 223.5.5.5\n';
-    for (final (id, text) in [
-      (1, plain),
-      (2, plain),
-      (3, network),
-      (4, plain),
-    ]) {
-      await File('${modules.path}/$id.txt').writeAsString(text);
-    }
-    await File('${modules.path}/6.txt').writeAsBytes([0xff, 0xfe, 0xfd]);
-    raw.execute('ALTER TABLE mitm_modules DROP COLUMN accepted');
-    raw.execute('ALTER TABLE mitm_modules DROP COLUMN asks_consent');
-    raw.execute(
-      'INSERT INTO mitm_modules (id, name, enabled, scripts, last_update_time) '
-      "VALUES (1, 'Scripts', 1, 2, 0), (2, 'Plain', 1, 0, 0), "
-      "(3, 'Network', 1, 0, 0), (4, 'Off', 0, 1, 0), "
-      "(5, 'Missing', 1, 0, 0), (6, 'Broken', 0, 0, 0)",
-    );
-    raw.execute('PRAGMA user_version = 25');
-
-    final database = await openAndMigrate();
-
-    expect(_userVersion(raw), 26);
-    expect(
-      {
-        for (final module in await database.mitmModulesDao.query().get())
-          module.name: (module.asksConsent, module.accepted),
-      },
-      {
-        'Scripts': (false, true),
-        'Plain': (false, null),
-        'Network': (true, true),
-        'Off': (false, false),
-        'Missing': (true, null),
-        'Broken': (true, false),
-      },
-    );
   });
 
   test('the v25 upgrade turns the MATCH placeholder into a custom exit '

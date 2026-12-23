@@ -373,66 +373,6 @@ class InsetWell extends StatelessWidget {
   }
 }
 
-/// Pushes the detail a detail beside a list opens over it, in place of a
-/// sheet; what lies under stays mounted, so its tab and scroll survive.
-class DetailPane extends StatefulWidget {
-  final Widget child;
-
-  const DetailPane({super.key, required this.child});
-
-  static DetailPaneState? maybeOf(BuildContext context) =>
-      context.findAncestorStateOfType<DetailPaneState>();
-
-  @override
-  State<DetailPane> createState() => DetailPaneState();
-}
-
-class DetailPaneState extends State<DetailPane> {
-  ({String back, WidgetBuilder builder})? _pushed;
-
-  void push({required String back, required WidgetBuilder builder}) =>
-      setState(() => _pushed = (back: back, builder: builder));
-
-  void _pop() => setState(() => _pushed = null);
-
-  @override
-  Widget build(BuildContext context) {
-    final pushed = _pushed;
-    final top = context.contentTopPadding;
-    final margin = context.listInsets.margin;
-    return Stack(
-      children: [
-        Offstage(
-          offstage: pushed != null,
-          child: TickerMode(enabled: pushed == null, child: widget.child),
-        ),
-        if (pushed != null) ...[
-          TopInsetScope(
-            inset: top + TonalButtonSize.bar.button + _backGap,
-            child: Builder(builder: pushed.builder),
-          ),
-          PositionedDirectional(
-            top: top,
-            start: margin,
-            end: margin,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TonalButton(
-                size: TonalButtonSize.bar,
-                glyph: Glyphs.backFor(Theme.of(context).platform),
-                label: pushed.back,
-                onPressed: _pop,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-const _backGap = 16.0;
-
 /// Starts a record's head a gap below the sheet's bar, clear of its buttons.
 class DetailSheet extends StatelessWidget {
   final String title;

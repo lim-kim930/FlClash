@@ -580,7 +580,7 @@ as int,
 /// @nodoc
 mixin _$Metadata {
 
- int get uid; String get network; String get sourceIP; String get sourcePort; String get destinationIP; String get destinationPort; String get host; DnsMode? get dnsMode; String get process; String get processPath; String get remoteDestination; List<String> get sourceGeoIP; List<String> get destinationGeoIP; String get destinationIPASN; String get sourceIPASN; String get specialRules; String get specialProxy; bool get mitm; bool get mitmRefused;
+ int get uid; String get network; String get sourceIP; String get sourcePort; String get destinationIP; String get destinationPort; String get host; DnsMode? get dnsMode; String get process; String get processPath; String get remoteDestination; List<String> get sourceGeoIP; List<String> get destinationGeoIP; String get destinationIPASN; String get sourceIPASN; String get specialRules; String get specialProxy;
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -594,20 +594,20 @@ $MetadataCopyWith<Metadata> get copyWith => _$MetadataCopyWithImpl<Metadata>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Metadata;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Metadata&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.network, _this.network) || other.network == _this.network)&&(identical(other.sourceIP, _this.sourceIP) || other.sourceIP == _this.sourceIP)&&(identical(other.sourcePort, _this.sourcePort) || other.sourcePort == _this.sourcePort)&&(identical(other.destinationIP, _this.destinationIP) || other.destinationIP == _this.destinationIP)&&(identical(other.destinationPort, _this.destinationPort) || other.destinationPort == _this.destinationPort)&&(identical(other.host, _this.host) || other.host == _this.host)&&(identical(other.dnsMode, _this.dnsMode) || other.dnsMode == _this.dnsMode)&&(identical(other.process, _this.process) || other.process == _this.process)&&(identical(other.processPath, _this.processPath) || other.processPath == _this.processPath)&&(identical(other.remoteDestination, _this.remoteDestination) || other.remoteDestination == _this.remoteDestination)&&const DeepCollectionEquality().equals(other.sourceGeoIP, _this.sourceGeoIP)&&const DeepCollectionEquality().equals(other.destinationGeoIP, _this.destinationGeoIP)&&(identical(other.destinationIPASN, _this.destinationIPASN) || other.destinationIPASN == _this.destinationIPASN)&&(identical(other.sourceIPASN, _this.sourceIPASN) || other.sourceIPASN == _this.sourceIPASN)&&(identical(other.specialRules, _this.specialRules) || other.specialRules == _this.specialRules)&&(identical(other.specialProxy, _this.specialProxy) || other.specialProxy == _this.specialProxy)&&(identical(other.mitm, _this.mitm) || other.mitm == _this.mitm)&&(identical(other.mitmRefused, _this.mitmRefused) || other.mitmRefused == _this.mitmRefused));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Metadata&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.network, _this.network) || other.network == _this.network)&&(identical(other.sourceIP, _this.sourceIP) || other.sourceIP == _this.sourceIP)&&(identical(other.sourcePort, _this.sourcePort) || other.sourcePort == _this.sourcePort)&&(identical(other.destinationIP, _this.destinationIP) || other.destinationIP == _this.destinationIP)&&(identical(other.destinationPort, _this.destinationPort) || other.destinationPort == _this.destinationPort)&&(identical(other.host, _this.host) || other.host == _this.host)&&(identical(other.dnsMode, _this.dnsMode) || other.dnsMode == _this.dnsMode)&&(identical(other.process, _this.process) || other.process == _this.process)&&(identical(other.processPath, _this.processPath) || other.processPath == _this.processPath)&&(identical(other.remoteDestination, _this.remoteDestination) || other.remoteDestination == _this.remoteDestination)&&const DeepCollectionEquality().equals(other.sourceGeoIP, _this.sourceGeoIP)&&const DeepCollectionEquality().equals(other.destinationGeoIP, _this.destinationGeoIP)&&(identical(other.destinationIPASN, _this.destinationIPASN) || other.destinationIPASN == _this.destinationIPASN)&&(identical(other.sourceIPASN, _this.sourceIPASN) || other.sourceIPASN == _this.sourceIPASN)&&(identical(other.specialRules, _this.specialRules) || other.specialRules == _this.specialRules)&&(identical(other.specialProxy, _this.specialProxy) || other.specialProxy == _this.specialProxy));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Metadata;
-  return Object.hashAll([runtimeType,_this.uid,_this.network,_this.sourceIP,_this.sourcePort,_this.destinationIP,_this.destinationPort,_this.host,_this.dnsMode,_this.process,_this.processPath,_this.remoteDestination,const DeepCollectionEquality().hash(_this.sourceGeoIP),const DeepCollectionEquality().hash(_this.destinationGeoIP),_this.destinationIPASN,_this.sourceIPASN,_this.specialRules,_this.specialProxy,_this.mitm,_this.mitmRefused]);
+  return Object.hash(runtimeType,_this.uid,_this.network,_this.sourceIP,_this.sourcePort,_this.destinationIP,_this.destinationPort,_this.host,_this.dnsMode,_this.process,_this.processPath,_this.remoteDestination,const DeepCollectionEquality().hash(_this.sourceGeoIP),const DeepCollectionEquality().hash(_this.destinationGeoIP),_this.destinationIPASN,_this.sourceIPASN,_this.specialRules,_this.specialProxy);
 }
 
 @override
 String toString() {
   final _this = this as Metadata;
-  return 'Metadata(uid: ${_this.uid}, network: ${_this.network}, sourceIP: ${_this.sourceIP}, sourcePort: ${_this.sourcePort}, destinationIP: ${_this.destinationIP}, destinationPort: ${_this.destinationPort}, host: ${_this.host}, dnsMode: ${_this.dnsMode}, process: ${_this.process}, processPath: ${_this.processPath}, remoteDestination: ${_this.remoteDestination}, sourceGeoIP: ${_this.sourceGeoIP}, destinationGeoIP: ${_this.destinationGeoIP}, destinationIPASN: ${_this.destinationIPASN}, sourceIPASN: ${_this.sourceIPASN}, specialRules: ${_this.specialRules}, specialProxy: ${_this.specialProxy}, mitm: ${_this.mitm}, mitmRefused: ${_this.mitmRefused})';
+  return 'Metadata(uid: ${_this.uid}, network: ${_this.network}, sourceIP: ${_this.sourceIP}, sourcePort: ${_this.sourcePort}, destinationIP: ${_this.destinationIP}, destinationPort: ${_this.destinationPort}, host: ${_this.host}, dnsMode: ${_this.dnsMode}, process: ${_this.process}, processPath: ${_this.processPath}, remoteDestination: ${_this.remoteDestination}, sourceGeoIP: ${_this.sourceGeoIP}, destinationGeoIP: ${_this.destinationGeoIP}, destinationIPASN: ${_this.destinationIPASN}, sourceIPASN: ${_this.sourceIPASN}, specialRules: ${_this.specialRules}, specialProxy: ${_this.specialProxy})';
 }
 
 
@@ -618,7 +618,7 @@ abstract mixin class $MetadataCopyWith<$Res>  {
   factory $MetadataCopyWith(Metadata value, $Res Function(Metadata) _then) = _$MetadataCopyWithImpl;
 @useResult
 $Res call({
- int uid, String network, String sourceIP, String sourcePort, String destinationIP, String destinationPort, String host, DnsMode? dnsMode, String process, String processPath, String remoteDestination, List<String> sourceGeoIP, List<String> destinationGeoIP, String destinationIPASN, String sourceIPASN, String specialRules, String specialProxy, bool mitm, bool mitmRefused
+ int uid, String network, String sourceIP, String sourcePort, String destinationIP, String destinationPort, String host, DnsMode? dnsMode, String process, String processPath, String remoteDestination, List<String> sourceGeoIP, List<String> destinationGeoIP, String destinationIPASN, String sourceIPASN, String specialRules, String specialProxy
 });
 
 
@@ -635,7 +635,7 @@ class _$MetadataCopyWithImpl<$Res>
 
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? network = null,Object? sourceIP = null,Object? sourcePort = null,Object? destinationIP = null,Object? destinationPort = null,Object? host = null,Object? dnsMode = freezed,Object? process = null,Object? processPath = null,Object? remoteDestination = null,Object? sourceGeoIP = null,Object? destinationGeoIP = null,Object? destinationIPASN = null,Object? sourceIPASN = null,Object? specialRules = null,Object? specialProxy = null,Object? mitm = null,Object? mitmRefused = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? network = null,Object? sourceIP = null,Object? sourcePort = null,Object? destinationIP = null,Object? destinationPort = null,Object? host = null,Object? dnsMode = freezed,Object? process = null,Object? processPath = null,Object? remoteDestination = null,Object? sourceGeoIP = null,Object? destinationGeoIP = null,Object? destinationIPASN = null,Object? sourceIPASN = null,Object? specialRules = null,Object? specialProxy = null,}) {
   return _then(Metadata(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as int,network: null == network ? _self.network : network // ignore: cast_nullable_to_non_nullable
@@ -654,9 +654,7 @@ as List<String>,destinationIPASN: null == destinationIPASN ? _self.destinationIP
 as String,sourceIPASN: null == sourceIPASN ? _self.sourceIPASN : sourceIPASN // ignore: cast_nullable_to_non_nullable
 as String,specialRules: null == specialRules ? _self.specialRules : specialRules // ignore: cast_nullable_to_non_nullable
 as String,specialProxy: null == specialProxy ? _self.specialProxy : specialProxy // ignore: cast_nullable_to_non_nullable
-as String,mitm: null == mitm ? _self.mitm : mitm // ignore: cast_nullable_to_non_nullable
-as bool,mitmRefused: null == mitmRefused ? _self.mitmRefused : mitmRefused // ignore: cast_nullable_to_non_nullable
-as bool,
+as String,
   ));
 }
 
@@ -741,10 +739,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int uid,  String network,  String sourceIP,  String sourcePort,  String destinationIP,  String destinationPort,  String host,  DnsMode? dnsMode,  String process,  String processPath,  String remoteDestination,  List<String> sourceGeoIP,  List<String> destinationGeoIP,  String destinationIPASN,  String sourceIPASN,  String specialRules,  String specialProxy,  bool mitm,  bool mitmRefused)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int uid,  String network,  String sourceIP,  String sourcePort,  String destinationIP,  String destinationPort,  String host,  DnsMode? dnsMode,  String process,  String processPath,  String remoteDestination,  List<String> sourceGeoIP,  List<String> destinationGeoIP,  String destinationIPASN,  String sourceIPASN,  String specialRules,  String specialProxy)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Metadata() when $default != null:
-return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.destinationIP,_that.destinationPort,_that.host,_that.dnsMode,_that.process,_that.processPath,_that.remoteDestination,_that.sourceGeoIP,_that.destinationGeoIP,_that.destinationIPASN,_that.sourceIPASN,_that.specialRules,_that.specialProxy,_that.mitm,_that.mitmRefused);case _:
+return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.destinationIP,_that.destinationPort,_that.host,_that.dnsMode,_that.process,_that.processPath,_that.remoteDestination,_that.sourceGeoIP,_that.destinationGeoIP,_that.destinationIPASN,_that.sourceIPASN,_that.specialRules,_that.specialProxy);case _:
   return orElse();
 
 }
@@ -762,10 +760,10 @@ return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.de
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int uid,  String network,  String sourceIP,  String sourcePort,  String destinationIP,  String destinationPort,  String host,  DnsMode? dnsMode,  String process,  String processPath,  String remoteDestination,  List<String> sourceGeoIP,  List<String> destinationGeoIP,  String destinationIPASN,  String sourceIPASN,  String specialRules,  String specialProxy,  bool mitm,  bool mitmRefused)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int uid,  String network,  String sourceIP,  String sourcePort,  String destinationIP,  String destinationPort,  String host,  DnsMode? dnsMode,  String process,  String processPath,  String remoteDestination,  List<String> sourceGeoIP,  List<String> destinationGeoIP,  String destinationIPASN,  String sourceIPASN,  String specialRules,  String specialProxy)  $default,) {final _that = this;
 switch (_that) {
 case _Metadata():
-return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.destinationIP,_that.destinationPort,_that.host,_that.dnsMode,_that.process,_that.processPath,_that.remoteDestination,_that.sourceGeoIP,_that.destinationGeoIP,_that.destinationIPASN,_that.sourceIPASN,_that.specialRules,_that.specialProxy,_that.mitm,_that.mitmRefused);case _:
+return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.destinationIP,_that.destinationPort,_that.host,_that.dnsMode,_that.process,_that.processPath,_that.remoteDestination,_that.sourceGeoIP,_that.destinationGeoIP,_that.destinationIPASN,_that.sourceIPASN,_that.specialRules,_that.specialProxy);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -782,10 +780,10 @@ return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.de
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int uid,  String network,  String sourceIP,  String sourcePort,  String destinationIP,  String destinationPort,  String host,  DnsMode? dnsMode,  String process,  String processPath,  String remoteDestination,  List<String> sourceGeoIP,  List<String> destinationGeoIP,  String destinationIPASN,  String sourceIPASN,  String specialRules,  String specialProxy,  bool mitm,  bool mitmRefused)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int uid,  String network,  String sourceIP,  String sourcePort,  String destinationIP,  String destinationPort,  String host,  DnsMode? dnsMode,  String process,  String processPath,  String remoteDestination,  List<String> sourceGeoIP,  List<String> destinationGeoIP,  String destinationIPASN,  String sourceIPASN,  String specialRules,  String specialProxy)?  $default,) {final _that = this;
 switch (_that) {
 case _Metadata() when $default != null:
-return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.destinationIP,_that.destinationPort,_that.host,_that.dnsMode,_that.process,_that.processPath,_that.remoteDestination,_that.sourceGeoIP,_that.destinationGeoIP,_that.destinationIPASN,_that.sourceIPASN,_that.specialRules,_that.specialProxy,_that.mitm,_that.mitmRefused);case _:
+return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.destinationIP,_that.destinationPort,_that.host,_that.dnsMode,_that.process,_that.processPath,_that.remoteDestination,_that.sourceGeoIP,_that.destinationGeoIP,_that.destinationIPASN,_that.sourceIPASN,_that.specialRules,_that.specialProxy);case _:
   return null;
 
 }
@@ -797,7 +795,7 @@ return $default(_that.uid,_that.network,_that.sourceIP,_that.sourcePort,_that.de
 @JsonSerializable()
 
 class _Metadata implements Metadata {
-  const _Metadata({this.uid = 0, this.network = '', this.sourceIP = '', this.sourcePort = '', this.destinationIP = '', this.destinationPort = '', this.host = '', this.dnsMode, this.process = '', this.processPath = '', this.remoteDestination = '',  List<String> sourceGeoIP = const [],  List<String> destinationGeoIP = const [], this.destinationIPASN = '', this.sourceIPASN = '', this.specialRules = '', this.specialProxy = '', this.mitm = false, this.mitmRefused = false}): _sourceGeoIP = sourceGeoIP,_destinationGeoIP = destinationGeoIP;
+  const _Metadata({this.uid = 0, this.network = '', this.sourceIP = '', this.sourcePort = '', this.destinationIP = '', this.destinationPort = '', this.host = '', this.dnsMode, this.process = '', this.processPath = '', this.remoteDestination = '',  List<String> sourceGeoIP = const [],  List<String> destinationGeoIP = const [], this.destinationIPASN = '', this.sourceIPASN = '', this.specialRules = '', this.specialProxy = ''}): _sourceGeoIP = sourceGeoIP,_destinationGeoIP = destinationGeoIP;
   factory _Metadata.fromJson(Map<String, dynamic> json) => _$MetadataFromJson(json);
 
 @override@JsonKey() final  int uid;
@@ -829,8 +827,6 @@ class _Metadata implements Metadata {
 @override@JsonKey() final  String sourceIPASN;
 @override@JsonKey() final  String specialRules;
 @override@JsonKey() final  String specialProxy;
-@override@JsonKey() final  bool mitm;
-@override@JsonKey() final  bool mitmRefused;
 
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
@@ -845,18 +841,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Metadata&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.network, network) || other.network == network)&&(identical(other.sourceIP, sourceIP) || other.sourceIP == sourceIP)&&(identical(other.sourcePort, sourcePort) || other.sourcePort == sourcePort)&&(identical(other.destinationIP, destinationIP) || other.destinationIP == destinationIP)&&(identical(other.destinationPort, destinationPort) || other.destinationPort == destinationPort)&&(identical(other.host, host) || other.host == host)&&(identical(other.dnsMode, dnsMode) || other.dnsMode == dnsMode)&&(identical(other.process, process) || other.process == process)&&(identical(other.processPath, processPath) || other.processPath == processPath)&&(identical(other.remoteDestination, remoteDestination) || other.remoteDestination == remoteDestination)&&const DeepCollectionEquality().equals(other.sourceGeoIP, _sourceGeoIP)&&const DeepCollectionEquality().equals(other.destinationGeoIP, _destinationGeoIP)&&(identical(other.destinationIPASN, destinationIPASN) || other.destinationIPASN == destinationIPASN)&&(identical(other.sourceIPASN, sourceIPASN) || other.sourceIPASN == sourceIPASN)&&(identical(other.specialRules, specialRules) || other.specialRules == specialRules)&&(identical(other.specialProxy, specialProxy) || other.specialProxy == specialProxy)&&(identical(other.mitm, mitm) || other.mitm == mitm)&&(identical(other.mitmRefused, mitmRefused) || other.mitmRefused == mitmRefused));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Metadata&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.network, network) || other.network == network)&&(identical(other.sourceIP, sourceIP) || other.sourceIP == sourceIP)&&(identical(other.sourcePort, sourcePort) || other.sourcePort == sourcePort)&&(identical(other.destinationIP, destinationIP) || other.destinationIP == destinationIP)&&(identical(other.destinationPort, destinationPort) || other.destinationPort == destinationPort)&&(identical(other.host, host) || other.host == host)&&(identical(other.dnsMode, dnsMode) || other.dnsMode == dnsMode)&&(identical(other.process, process) || other.process == process)&&(identical(other.processPath, processPath) || other.processPath == processPath)&&(identical(other.remoteDestination, remoteDestination) || other.remoteDestination == remoteDestination)&&const DeepCollectionEquality().equals(other.sourceGeoIP, _sourceGeoIP)&&const DeepCollectionEquality().equals(other.destinationGeoIP, _destinationGeoIP)&&(identical(other.destinationIPASN, destinationIPASN) || other.destinationIPASN == destinationIPASN)&&(identical(other.sourceIPASN, sourceIPASN) || other.sourceIPASN == sourceIPASN)&&(identical(other.specialRules, specialRules) || other.specialRules == specialRules)&&(identical(other.specialProxy, specialProxy) || other.specialProxy == specialProxy));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,uid,network,sourceIP,sourcePort,destinationIP,destinationPort,host,dnsMode,process,processPath,remoteDestination,const DeepCollectionEquality().hash(_sourceGeoIP),const DeepCollectionEquality().hash(_destinationGeoIP),destinationIPASN,sourceIPASN,specialRules,specialProxy,mitm,mitmRefused]);
+    return Object.hash(runtimeType,uid,network,sourceIP,sourcePort,destinationIP,destinationPort,host,dnsMode,process,processPath,remoteDestination,const DeepCollectionEquality().hash(_sourceGeoIP),const DeepCollectionEquality().hash(_destinationGeoIP),destinationIPASN,sourceIPASN,specialRules,specialProxy);
 }
 
 @override
 String toString() {
-    return 'Metadata(uid: $uid, network: $network, sourceIP: $sourceIP, sourcePort: $sourcePort, destinationIP: $destinationIP, destinationPort: $destinationPort, host: $host, dnsMode: $dnsMode, process: $process, processPath: $processPath, remoteDestination: $remoteDestination, sourceGeoIP: $sourceGeoIP, destinationGeoIP: $destinationGeoIP, destinationIPASN: $destinationIPASN, sourceIPASN: $sourceIPASN, specialRules: $specialRules, specialProxy: $specialProxy, mitm: $mitm, mitmRefused: $mitmRefused)';
+    return 'Metadata(uid: $uid, network: $network, sourceIP: $sourceIP, sourcePort: $sourcePort, destinationIP: $destinationIP, destinationPort: $destinationPort, host: $host, dnsMode: $dnsMode, process: $process, processPath: $processPath, remoteDestination: $remoteDestination, sourceGeoIP: $sourceGeoIP, destinationGeoIP: $destinationGeoIP, destinationIPASN: $destinationIPASN, sourceIPASN: $sourceIPASN, specialRules: $specialRules, specialProxy: $specialProxy)';
 }
 
 
@@ -867,7 +863,7 @@ abstract mixin class _$MetadataCopyWith<$Res> implements $MetadataCopyWith<$Res>
   factory _$MetadataCopyWith(_Metadata value, $Res Function(_Metadata) _then) = __$MetadataCopyWithImpl;
 @override @useResult
 $Res call({
- int uid, String network, String sourceIP, String sourcePort, String destinationIP, String destinationPort, String host, DnsMode? dnsMode, String process, String processPath, String remoteDestination, List<String> sourceGeoIP, List<String> destinationGeoIP, String destinationIPASN, String sourceIPASN, String specialRules, String specialProxy, bool mitm, bool mitmRefused
+ int uid, String network, String sourceIP, String sourcePort, String destinationIP, String destinationPort, String host, DnsMode? dnsMode, String process, String processPath, String remoteDestination, List<String> sourceGeoIP, List<String> destinationGeoIP, String destinationIPASN, String sourceIPASN, String specialRules, String specialProxy
 });
 
 
@@ -884,7 +880,7 @@ class __$MetadataCopyWithImpl<$Res>
 
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? network = null,Object? sourceIP = null,Object? sourcePort = null,Object? destinationIP = null,Object? destinationPort = null,Object? host = null,Object? dnsMode = freezed,Object? process = null,Object? processPath = null,Object? remoteDestination = null,Object? sourceGeoIP = null,Object? destinationGeoIP = null,Object? destinationIPASN = null,Object? sourceIPASN = null,Object? specialRules = null,Object? specialProxy = null,Object? mitm = null,Object? mitmRefused = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? network = null,Object? sourceIP = null,Object? sourcePort = null,Object? destinationIP = null,Object? destinationPort = null,Object? host = null,Object? dnsMode = freezed,Object? process = null,Object? processPath = null,Object? remoteDestination = null,Object? sourceGeoIP = null,Object? destinationGeoIP = null,Object? destinationIPASN = null,Object? sourceIPASN = null,Object? specialRules = null,Object? specialProxy = null,}) {
   return _then(_Metadata(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as int,network: null == network ? _self.network : network // ignore: cast_nullable_to_non_nullable
@@ -903,9 +899,7 @@ as List<String>,destinationIPASN: null == destinationIPASN ? _self.destinationIP
 as String,sourceIPASN: null == sourceIPASN ? _self.sourceIPASN : sourceIPASN // ignore: cast_nullable_to_non_nullable
 as String,specialRules: null == specialRules ? _self.specialRules : specialRules // ignore: cast_nullable_to_non_nullable
 as String,specialProxy: null == specialProxy ? _self.specialProxy : specialProxy // ignore: cast_nullable_to_non_nullable
-as String,mitm: null == mitm ? _self.mitm : mitm // ignore: cast_nullable_to_non_nullable
-as bool,mitmRefused: null == mitmRefused ? _self.mitmRefused : mitmRefused // ignore: cast_nullable_to_non_nullable
-as bool,
+as String,
   ));
 }
 
@@ -1189,7 +1183,7 @@ as String,
 /// @nodoc
 mixin _$ConnectionTiming {
 
- DateTime get accepted; int? get dnsStart; int? get dnsEnd; int? get routed; int? get dialStart; int? get connected; int? get tls; int? get dialEnd; int? get decrypted;
+ DateTime get accepted; int? get dnsStart; int? get dnsEnd; int? get routed; int? get dialStart; int? get connected; int? get tls; int? get dialEnd;
 /// Create a copy of ConnectionTiming
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1203,20 +1197,20 @@ $ConnectionTimingCopyWith<ConnectionTiming> get copyWith => _$ConnectionTimingCo
 @override
 bool operator ==(Object other) {
   final _this = this as ConnectionTiming;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConnectionTiming&&(identical(other.accepted, _this.accepted) || other.accepted == _this.accepted)&&(identical(other.dnsStart, _this.dnsStart) || other.dnsStart == _this.dnsStart)&&(identical(other.dnsEnd, _this.dnsEnd) || other.dnsEnd == _this.dnsEnd)&&(identical(other.routed, _this.routed) || other.routed == _this.routed)&&(identical(other.dialStart, _this.dialStart) || other.dialStart == _this.dialStart)&&(identical(other.connected, _this.connected) || other.connected == _this.connected)&&(identical(other.tls, _this.tls) || other.tls == _this.tls)&&(identical(other.dialEnd, _this.dialEnd) || other.dialEnd == _this.dialEnd)&&(identical(other.decrypted, _this.decrypted) || other.decrypted == _this.decrypted));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConnectionTiming&&(identical(other.accepted, _this.accepted) || other.accepted == _this.accepted)&&(identical(other.dnsStart, _this.dnsStart) || other.dnsStart == _this.dnsStart)&&(identical(other.dnsEnd, _this.dnsEnd) || other.dnsEnd == _this.dnsEnd)&&(identical(other.routed, _this.routed) || other.routed == _this.routed)&&(identical(other.dialStart, _this.dialStart) || other.dialStart == _this.dialStart)&&(identical(other.connected, _this.connected) || other.connected == _this.connected)&&(identical(other.tls, _this.tls) || other.tls == _this.tls)&&(identical(other.dialEnd, _this.dialEnd) || other.dialEnd == _this.dialEnd));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ConnectionTiming;
-  return Object.hash(runtimeType,_this.accepted,_this.dnsStart,_this.dnsEnd,_this.routed,_this.dialStart,_this.connected,_this.tls,_this.dialEnd,_this.decrypted);
+  return Object.hash(runtimeType,_this.accepted,_this.dnsStart,_this.dnsEnd,_this.routed,_this.dialStart,_this.connected,_this.tls,_this.dialEnd);
 }
 
 @override
 String toString() {
   final _this = this as ConnectionTiming;
-  return 'ConnectionTiming(accepted: ${_this.accepted}, dnsStart: ${_this.dnsStart}, dnsEnd: ${_this.dnsEnd}, routed: ${_this.routed}, dialStart: ${_this.dialStart}, connected: ${_this.connected}, tls: ${_this.tls}, dialEnd: ${_this.dialEnd}, decrypted: ${_this.decrypted})';
+  return 'ConnectionTiming(accepted: ${_this.accepted}, dnsStart: ${_this.dnsStart}, dnsEnd: ${_this.dnsEnd}, routed: ${_this.routed}, dialStart: ${_this.dialStart}, connected: ${_this.connected}, tls: ${_this.tls}, dialEnd: ${_this.dialEnd})';
 }
 
 
@@ -1227,7 +1221,7 @@ abstract mixin class $ConnectionTimingCopyWith<$Res>  {
   factory $ConnectionTimingCopyWith(ConnectionTiming value, $Res Function(ConnectionTiming) _then) = _$ConnectionTimingCopyWithImpl;
 @useResult
 $Res call({
- DateTime accepted, int? dnsStart, int? dnsEnd, int? routed, int? dialStart, int? connected, int? tls, int? dialEnd, int? decrypted
+ DateTime accepted, int? dnsStart, int? dnsEnd, int? routed, int? dialStart, int? connected, int? tls, int? dialEnd
 });
 
 
@@ -1244,7 +1238,7 @@ class _$ConnectionTimingCopyWithImpl<$Res>
 
 /// Create a copy of ConnectionTiming
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accepted = null,Object? dnsStart = freezed,Object? dnsEnd = freezed,Object? routed = freezed,Object? dialStart = freezed,Object? connected = freezed,Object? tls = freezed,Object? dialEnd = freezed,Object? decrypted = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accepted = null,Object? dnsStart = freezed,Object? dnsEnd = freezed,Object? routed = freezed,Object? dialStart = freezed,Object? connected = freezed,Object? tls = freezed,Object? dialEnd = freezed,}) {
   return _then(ConnectionTiming(
 accepted: null == accepted ? _self.accepted : accepted // ignore: cast_nullable_to_non_nullable
 as DateTime,dnsStart: freezed == dnsStart ? _self.dnsStart : dnsStart // ignore: cast_nullable_to_non_nullable
@@ -1254,7 +1248,6 @@ as int?,dialStart: freezed == dialStart ? _self.dialStart : dialStart // ignore:
 as int?,connected: freezed == connected ? _self.connected : connected // ignore: cast_nullable_to_non_nullable
 as int?,tls: freezed == tls ? _self.tls : tls // ignore: cast_nullable_to_non_nullable
 as int?,dialEnd: freezed == dialEnd ? _self.dialEnd : dialEnd // ignore: cast_nullable_to_non_nullable
-as int?,decrypted: freezed == decrypted ? _self.decrypted : decrypted // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }
@@ -1340,10 +1333,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime accepted,  int? dnsStart,  int? dnsEnd,  int? routed,  int? dialStart,  int? connected,  int? tls,  int? dialEnd,  int? decrypted)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime accepted,  int? dnsStart,  int? dnsEnd,  int? routed,  int? dialStart,  int? connected,  int? tls,  int? dialEnd)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConnectionTiming() when $default != null:
-return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.dialStart,_that.connected,_that.tls,_that.dialEnd,_that.decrypted);case _:
+return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.dialStart,_that.connected,_that.tls,_that.dialEnd);case _:
   return orElse();
 
 }
@@ -1361,10 +1354,10 @@ return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.di
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime accepted,  int? dnsStart,  int? dnsEnd,  int? routed,  int? dialStart,  int? connected,  int? tls,  int? dialEnd,  int? decrypted)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime accepted,  int? dnsStart,  int? dnsEnd,  int? routed,  int? dialStart,  int? connected,  int? tls,  int? dialEnd)  $default,) {final _that = this;
 switch (_that) {
 case _ConnectionTiming():
-return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.dialStart,_that.connected,_that.tls,_that.dialEnd,_that.decrypted);case _:
+return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.dialStart,_that.connected,_that.tls,_that.dialEnd);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1381,10 +1374,10 @@ return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.di
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime accepted,  int? dnsStart,  int? dnsEnd,  int? routed,  int? dialStart,  int? connected,  int? tls,  int? dialEnd,  int? decrypted)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime accepted,  int? dnsStart,  int? dnsEnd,  int? routed,  int? dialStart,  int? connected,  int? tls,  int? dialEnd)?  $default,) {final _that = this;
 switch (_that) {
 case _ConnectionTiming() when $default != null:
-return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.dialStart,_that.connected,_that.tls,_that.dialEnd,_that.decrypted);case _:
+return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.dialStart,_that.connected,_that.tls,_that.dialEnd);case _:
   return null;
 
 }
@@ -1396,7 +1389,7 @@ return $default(_that.accepted,_that.dnsStart,_that.dnsEnd,_that.routed,_that.di
 @JsonSerializable()
 
 class _ConnectionTiming implements ConnectionTiming {
-  const _ConnectionTiming({required this.accepted, this.dnsStart, this.dnsEnd, this.routed, this.dialStart, this.connected, this.tls, this.dialEnd, this.decrypted});
+  const _ConnectionTiming({required this.accepted, this.dnsStart, this.dnsEnd, this.routed, this.dialStart, this.connected, this.tls, this.dialEnd});
   factory _ConnectionTiming.fromJson(Map<String, dynamic> json) => _$ConnectionTimingFromJson(json);
 
 @override final  DateTime accepted;
@@ -1407,7 +1400,6 @@ class _ConnectionTiming implements ConnectionTiming {
 @override final  int? connected;
 @override final  int? tls;
 @override final  int? dialEnd;
-@override final  int? decrypted;
 
 /// Create a copy of ConnectionTiming
 /// with the given fields replaced by the non-null parameter values.
@@ -1422,18 +1414,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConnectionTiming&&(identical(other.accepted, accepted) || other.accepted == accepted)&&(identical(other.dnsStart, dnsStart) || other.dnsStart == dnsStart)&&(identical(other.dnsEnd, dnsEnd) || other.dnsEnd == dnsEnd)&&(identical(other.routed, routed) || other.routed == routed)&&(identical(other.dialStart, dialStart) || other.dialStart == dialStart)&&(identical(other.connected, connected) || other.connected == connected)&&(identical(other.tls, tls) || other.tls == tls)&&(identical(other.dialEnd, dialEnd) || other.dialEnd == dialEnd)&&(identical(other.decrypted, decrypted) || other.decrypted == decrypted));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConnectionTiming&&(identical(other.accepted, accepted) || other.accepted == accepted)&&(identical(other.dnsStart, dnsStart) || other.dnsStart == dnsStart)&&(identical(other.dnsEnd, dnsEnd) || other.dnsEnd == dnsEnd)&&(identical(other.routed, routed) || other.routed == routed)&&(identical(other.dialStart, dialStart) || other.dialStart == dialStart)&&(identical(other.connected, connected) || other.connected == connected)&&(identical(other.tls, tls) || other.tls == tls)&&(identical(other.dialEnd, dialEnd) || other.dialEnd == dialEnd));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,accepted,dnsStart,dnsEnd,routed,dialStart,connected,tls,dialEnd,decrypted);
+    return Object.hash(runtimeType,accepted,dnsStart,dnsEnd,routed,dialStart,connected,tls,dialEnd);
 }
 
 @override
 String toString() {
-    return 'ConnectionTiming(accepted: $accepted, dnsStart: $dnsStart, dnsEnd: $dnsEnd, routed: $routed, dialStart: $dialStart, connected: $connected, tls: $tls, dialEnd: $dialEnd, decrypted: $decrypted)';
+    return 'ConnectionTiming(accepted: $accepted, dnsStart: $dnsStart, dnsEnd: $dnsEnd, routed: $routed, dialStart: $dialStart, connected: $connected, tls: $tls, dialEnd: $dialEnd)';
 }
 
 
@@ -1444,7 +1436,7 @@ abstract mixin class _$ConnectionTimingCopyWith<$Res> implements $ConnectionTimi
   factory _$ConnectionTimingCopyWith(_ConnectionTiming value, $Res Function(_ConnectionTiming) _then) = __$ConnectionTimingCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime accepted, int? dnsStart, int? dnsEnd, int? routed, int? dialStart, int? connected, int? tls, int? dialEnd, int? decrypted
+ DateTime accepted, int? dnsStart, int? dnsEnd, int? routed, int? dialStart, int? connected, int? tls, int? dialEnd
 });
 
 
@@ -1461,7 +1453,7 @@ class __$ConnectionTimingCopyWithImpl<$Res>
 
 /// Create a copy of ConnectionTiming
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accepted = null,Object? dnsStart = freezed,Object? dnsEnd = freezed,Object? routed = freezed,Object? dialStart = freezed,Object? connected = freezed,Object? tls = freezed,Object? dialEnd = freezed,Object? decrypted = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accepted = null,Object? dnsStart = freezed,Object? dnsEnd = freezed,Object? routed = freezed,Object? dialStart = freezed,Object? connected = freezed,Object? tls = freezed,Object? dialEnd = freezed,}) {
   return _then(_ConnectionTiming(
 accepted: null == accepted ? _self.accepted : accepted // ignore: cast_nullable_to_non_nullable
 as DateTime,dnsStart: freezed == dnsStart ? _self.dnsStart : dnsStart // ignore: cast_nullable_to_non_nullable
@@ -1471,7 +1463,6 @@ as int?,dialStart: freezed == dialStart ? _self.dialStart : dialStart // ignore:
 as int?,connected: freezed == connected ? _self.connected : connected // ignore: cast_nullable_to_non_nullable
 as int?,tls: freezed == tls ? _self.tls : tls // ignore: cast_nullable_to_non_nullable
 as int?,dialEnd: freezed == dialEnd ? _self.dialEnd : dialEnd // ignore: cast_nullable_to_non_nullable
-as int?,decrypted: freezed == decrypted ? _self.decrypted : decrypted // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }
@@ -5769,332 +5760,6 @@ as String,lastUpdateTime: null == lastUpdateTime ? _self.lastUpdateTime : lastUp
 as DateTime,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,order: freezed == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
 as int?,
-  ));
-}
-
-
-}
-
-/// @nodoc
-mixin _$MitmModule {
-
- int get id; String get name; String get description; String? get url; bool get enabled; int? get order; Map<String, String> get arguments; Map<String, String> get resources; String? get system;/// Its scripts FlClash runs, which turning it on asks about first.
- int get scripts;/// Network changes, skipped verification or limited clients, which
-/// turning it on also asks about.
- bool get asksConsent;/// The user's answer to what turning it on asks about: once agreed, its
-/// updates bring new scripts without asking; false once they declined or
-/// turned it off. Null until asked, and again once an update turns it off
-/// for something it was never agreed to.
- bool? get accepted; DateTime get lastUpdateTime;
-/// Create a copy of MitmModule
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$MitmModuleCopyWith<MitmModule> get copyWith => _$MitmModuleCopyWithImpl<MitmModule>(this as MitmModule, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  final _this = this as MitmModule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MitmModule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.order, _this.order) || other.order == _this.order)&&const DeepCollectionEquality().equals(other.arguments, _this.arguments)&&const DeepCollectionEquality().equals(other.resources, _this.resources)&&(identical(other.system, _this.system) || other.system == _this.system)&&(identical(other.scripts, _this.scripts) || other.scripts == _this.scripts)&&(identical(other.asksConsent, _this.asksConsent) || other.asksConsent == _this.asksConsent)&&(identical(other.accepted, _this.accepted) || other.accepted == _this.accepted)&&(identical(other.lastUpdateTime, _this.lastUpdateTime) || other.lastUpdateTime == _this.lastUpdateTime));
-}
-
-
-@override
-int get hashCode {
-  final _this = this as MitmModule;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.url,_this.enabled,_this.order,const DeepCollectionEquality().hash(_this.arguments),const DeepCollectionEquality().hash(_this.resources),_this.system,_this.scripts,_this.asksConsent,_this.accepted,_this.lastUpdateTime);
-}
-
-@override
-String toString() {
-  final _this = this as MitmModule;
-  return 'MitmModule(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, url: ${_this.url}, enabled: ${_this.enabled}, order: ${_this.order}, arguments: ${_this.arguments}, resources: ${_this.resources}, system: ${_this.system}, scripts: ${_this.scripts}, asksConsent: ${_this.asksConsent}, accepted: ${_this.accepted}, lastUpdateTime: ${_this.lastUpdateTime})';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $MitmModuleCopyWith<$Res>  {
-  factory $MitmModuleCopyWith(MitmModule value, $Res Function(MitmModule) _then) = _$MitmModuleCopyWithImpl;
-@useResult
-$Res call({
- int id, String name, String description, String? url, bool enabled, int? order, Map<String, String> arguments, Map<String, String> resources, String? system, int scripts, bool asksConsent, bool? accepted, DateTime lastUpdateTime
-});
-
-
-
-
-}
-/// @nodoc
-class _$MitmModuleCopyWithImpl<$Res>
-    implements $MitmModuleCopyWith<$Res> {
-  _$MitmModuleCopyWithImpl(this._self, this._then);
-
-  final MitmModule _self;
-  final $Res Function(MitmModule) _then;
-
-/// Create a copy of MitmModule
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = null,Object? url = freezed,Object? enabled = null,Object? order = freezed,Object? arguments = null,Object? resources = null,Object? system = freezed,Object? scripts = null,Object? asksConsent = null,Object? accepted = freezed,Object? lastUpdateTime = null,}) {
-  return _then(MitmModule(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
-as String?,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
-as bool,order: freezed == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
-as int?,arguments: null == arguments ? _self.arguments : arguments // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,resources: null == resources ? _self.resources : resources // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,system: freezed == system ? _self.system : system // ignore: cast_nullable_to_non_nullable
-as String?,scripts: null == scripts ? _self.scripts : scripts // ignore: cast_nullable_to_non_nullable
-as int,asksConsent: null == asksConsent ? _self.asksConsent : asksConsent // ignore: cast_nullable_to_non_nullable
-as bool,accepted: freezed == accepted ? _self.accepted : accepted // ignore: cast_nullable_to_non_nullable
-as bool?,lastUpdateTime: null == lastUpdateTime ? _self.lastUpdateTime : lastUpdateTime // ignore: cast_nullable_to_non_nullable
-as DateTime,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [MitmModule].
-extension MitmModulePatterns on MitmModule {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MitmModule value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _MitmModule() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MitmModule value)  $default,){
-final _that = this;
-switch (_that) {
-case _MitmModule():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MitmModule value)?  $default,){
-final _that = this;
-switch (_that) {
-case _MitmModule() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String description,  String? url,  bool enabled,  int? order,  Map<String, String> arguments,  Map<String, String> resources,  String? system,  int scripts,  bool asksConsent,  bool? accepted,  DateTime lastUpdateTime)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _MitmModule() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.url,_that.enabled,_that.order,_that.arguments,_that.resources,_that.system,_that.scripts,_that.asksConsent,_that.accepted,_that.lastUpdateTime);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String description,  String? url,  bool enabled,  int? order,  Map<String, String> arguments,  Map<String, String> resources,  String? system,  int scripts,  bool asksConsent,  bool? accepted,  DateTime lastUpdateTime)  $default,) {final _that = this;
-switch (_that) {
-case _MitmModule():
-return $default(_that.id,_that.name,_that.description,_that.url,_that.enabled,_that.order,_that.arguments,_that.resources,_that.system,_that.scripts,_that.asksConsent,_that.accepted,_that.lastUpdateTime);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String description,  String? url,  bool enabled,  int? order,  Map<String, String> arguments,  Map<String, String> resources,  String? system,  int scripts,  bool asksConsent,  bool? accepted,  DateTime lastUpdateTime)?  $default,) {final _that = this;
-switch (_that) {
-case _MitmModule() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.url,_that.enabled,_that.order,_that.arguments,_that.resources,_that.system,_that.scripts,_that.asksConsent,_that.accepted,_that.lastUpdateTime);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-
-
-class _MitmModule implements MitmModule {
-  const _MitmModule({required this.id, required this.name, this.description = '', this.url, this.enabled = true, this.order,  Map<String, String> arguments = const {},  Map<String, String> resources = const {}, this.system, this.scripts = 0, this.asksConsent = false, this.accepted, required this.lastUpdateTime}): _arguments = arguments,_resources = resources;
-  
-
-@override final  int id;
-@override final  String name;
-@override@JsonKey() final  String description;
-@override final  String? url;
-@override@JsonKey() final  bool enabled;
-@override final  int? order;
- final  Map<String, String> _arguments;
-@override@JsonKey() Map<String, String> get arguments {
-  if (_arguments is EqualUnmodifiableMapView) return _arguments;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_arguments);
-}
-
- final  Map<String, String> _resources;
-@override@JsonKey() Map<String, String> get resources {
-  if (_resources is EqualUnmodifiableMapView) return _resources;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_resources);
-}
-
-@override final  String? system;
-/// Its scripts FlClash runs, which turning it on asks about first.
-@override@JsonKey() final  int scripts;
-/// Network changes, skipped verification or limited clients, which
-/// turning it on also asks about.
-@override@JsonKey() final  bool asksConsent;
-/// The user's answer to what turning it on asks about: once agreed, its
-/// updates bring new scripts without asking; false once they declined or
-/// turned it off. Null until asked, and again once an update turns it off
-/// for something it was never agreed to.
-@override final  bool? accepted;
-@override final  DateTime lastUpdateTime;
-
-/// Create a copy of MitmModule
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$MitmModuleCopyWith<_MitmModule> get copyWith => __$MitmModuleCopyWithImpl<_MitmModule>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MitmModule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.url, url) || other.url == url)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other.arguments, _arguments)&&const DeepCollectionEquality().equals(other.resources, _resources)&&(identical(other.system, system) || other.system == system)&&(identical(other.scripts, scripts) || other.scripts == scripts)&&(identical(other.asksConsent, asksConsent) || other.asksConsent == asksConsent)&&(identical(other.accepted, accepted) || other.accepted == accepted)&&(identical(other.lastUpdateTime, lastUpdateTime) || other.lastUpdateTime == lastUpdateTime));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,id,name,description,url,enabled,order,const DeepCollectionEquality().hash(_arguments),const DeepCollectionEquality().hash(_resources),system,scripts,asksConsent,accepted,lastUpdateTime);
-}
-
-@override
-String toString() {
-    return 'MitmModule(id: $id, name: $name, description: $description, url: $url, enabled: $enabled, order: $order, arguments: $arguments, resources: $resources, system: $system, scripts: $scripts, asksConsent: $asksConsent, accepted: $accepted, lastUpdateTime: $lastUpdateTime)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$MitmModuleCopyWith<$Res> implements $MitmModuleCopyWith<$Res> {
-  factory _$MitmModuleCopyWith(_MitmModule value, $Res Function(_MitmModule) _then) = __$MitmModuleCopyWithImpl;
-@override @useResult
-$Res call({
- int id, String name, String description, String? url, bool enabled, int? order, Map<String, String> arguments, Map<String, String> resources, String? system, int scripts, bool asksConsent, bool? accepted, DateTime lastUpdateTime
-});
-
-
-
-
-}
-/// @nodoc
-class __$MitmModuleCopyWithImpl<$Res>
-    implements _$MitmModuleCopyWith<$Res> {
-  __$MitmModuleCopyWithImpl(this._self, this._then);
-
-  final _MitmModule _self;
-  final $Res Function(_MitmModule) _then;
-
-/// Create a copy of MitmModule
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = null,Object? url = freezed,Object? enabled = null,Object? order = freezed,Object? arguments = null,Object? resources = null,Object? system = freezed,Object? scripts = null,Object? asksConsent = null,Object? accepted = freezed,Object? lastUpdateTime = null,}) {
-  return _then(_MitmModule(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
-as String?,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
-as bool,order: freezed == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
-as int?,arguments: null == arguments ? _self._arguments : arguments // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,resources: null == resources ? _self._resources : resources // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,system: freezed == system ? _self.system : system // ignore: cast_nullable_to_non_nullable
-as String?,scripts: null == scripts ? _self.scripts : scripts // ignore: cast_nullable_to_non_nullable
-as int,asksConsent: null == asksConsent ? _self.asksConsent : asksConsent // ignore: cast_nullable_to_non_nullable
-as bool,accepted: freezed == accepted ? _self.accepted : accepted // ignore: cast_nullable_to_non_nullable
-as bool?,lastUpdateTime: null == lastUpdateTime ? _self.lastUpdateTime : lastUpdateTime // ignore: cast_nullable_to_non_nullable
-as DateTime,
   ));
 }
 

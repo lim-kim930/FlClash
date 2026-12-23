@@ -223,9 +223,8 @@ With `core.autocrlf` on, the core's Go sources check out with CRLF, and the five
 of the core` cases in `test/providers/custom_state_test.dart` fail. Run them in a scratch copy whose core comes from
 `git -c core.autocrlf=false -C core/mihomo archive HEAD`.
 
-`test/common/{link_receiver,macos_update,mitm_trust,window}_test.dart` and
-`test/tool/{site_palette,site_shapes}_test.dart` also fail on a Windows host, whatever the line endings. CI's Linux run
-decides them.
+`test/common/{link_receiver,macos_update,window}_test.dart` and `test/tool/{site_palette,site_shapes}_test.dart` also
+fail on a Windows host, whatever the line endings. CI's Linux run decides them.
 
 ### Consolidated fork history
 

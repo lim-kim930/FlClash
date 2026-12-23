@@ -20,15 +20,6 @@ bool safeMode(Ref ref) => safeModeBuild;
 @Riverpod(keepAlive: true)
 AppIconSource? packageIconSource(Ref ref) => app ?? DesktopAppIconSource();
 
-/// Android: su is there and granted FlClash's last request.
-@Riverpod(keepAlive: true)
-Future<bool> rootAccess(Ref ref) async {
-  if (!system.isAndroid || app == null) {
-    return false;
-  }
-  return app!.hasRootAccess();
-}
-
 @Riverpod(keepAlive: true)
 class AuthorizedTunEnable extends _$AuthorizedTunEnable
     with AutoDisposeNotifierMixin {

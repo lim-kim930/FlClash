@@ -54,15 +54,6 @@ enum CoreMethod {
   routeLookup('route.lookup'),
   probeOutboundIp('probe.outboundIp'),
   probeServices('probe.services'),
-  mitmCertificate('mitm.certificate'),
-  mitmGenerateCertificate('mitm.generateCertificate'),
-  mitmValidate('mitm.validate'),
-  mitmIssueCertificate('mitm.issueCertificate'),
-  mitmRunScript('mitm.runScript'),
-  mitmExchanges('mitm.exchanges'),
-  mitmQuery('mitm.query'),
-  mitmExchange('mitm.exchange'),
-  mitmBody('mitm.body'),
 
   /// The envelope of the Core's event batches, never called.
   message('message');

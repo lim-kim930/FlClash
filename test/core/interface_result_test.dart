@@ -106,7 +106,6 @@ void main() {
     expect(await core.validateConfig('/tmp/config.yaml'), isNull);
     expect(await core.getExternalProvider('p'), isNull);
     expect(await core.getProxyDefinition('p'), isNull);
-    expect(await core.getMitmCertificate(), isNull);
   });
 
   test('calls nobody waits on absorb a Core that is gone', () async {

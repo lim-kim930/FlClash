@@ -450,7 +450,7 @@ as it needs anywhere else, so this part is about where work runs, not how much o
   before adding a Dart port or a pub package that wraps native code of its own: the library already ships on every
   platform. A Dart version that meets its budget at the largest data stays in Dart, since a bridge call and a crate
   have a cost of their own, and `flutter test` needs the Rust library built to reach it. Data the Core produces and
-  already transforms, such as decompressing a captured body, stays in Go.
+  already transforms stays in Go.
 - An editor document stays in the Rust rope. Open a file for `EditorPage` with `openEditorFile` rather than reading it
   into a string, and read an edited one through `EditorContent`; a profile can be tens of megabytes.
 
@@ -484,10 +484,6 @@ resolve to the same fake, so it cannot fail on a call site that still reaches fo
 the singleton calls `CoreController.resetInstance()` in `tearDown`. It also only reaches the global `coreController`
 when nothing has read it yet: that is a top-level `final`, bound to whichever instance existed at the first read, which
 in a shared isolate is another file's.
-
-MITM sources, tests and fixtures name only reserved hosts (`a.test`, `example.com`) and neutral samples written for the
-test, never a published third-party module or a real app's ad or tracking endpoint; `test/lint/mitm_fixtures_test.dart`
-enforces it, and a real host the product itself needs goes in `test/lint/mitm_fixture_hosts.txt` with its reason.
 
 ### Shared Test Isolate
 
@@ -706,18 +702,6 @@ while `schemaVersion` at the last release tag is below its number; a schema chan
 `schemaVersion` and the step's condition together so a development install runs the step again, instead of adding a
 step of its own. Every operation in it checks the shape it finds, a missing table or column or a column under its old
 name, so it can run again on a database that went through part of it. Its tests start from the released shape.
-
-## rsFeature
-
-`rsFeature` (`lib/common/constant.dart`) keeps off what only upstream's Concord core serves, such as MITM. Upstream
-shipped that as a second release line, `rs`, which removed the checks with `tool/strip_rs_feature.dart` instead of
-turning the flag on. This fork has no such line: the flag stays false, the code behind it never runs, and nothing new
-goes behind it.
-
-CI still strips a scratch copy and analyzes it (`make strip-check`), so a check takes one of three forms,
-`if (rsFeature) element` in a collection, `rsFeature && x`, or `if (rsFeature) { ... }` with no else. Anything else,
-a negation or an else branch included, fails `test/lint/rs_feature_forms_test.dart`. A test that needs the feature on
-runs inside `if (rsFeature) { ... }`.
 
 ## Generated Code
 
